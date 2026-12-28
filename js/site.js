@@ -24,27 +24,41 @@ const detail = {
 
 /* land-use plan: plots, roads, a river with its green buffer, building footprints */
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-const prints = (x0, y0, x1, y1, col, o) => { let s = ''; for (let y = y0; y < y1; y += 24) for (let x = x0; x < x1; x += 28) if (rnd() > .3) s += `<rect x="${x + rnd() * 5 | 0}" y="${y + rnd() * 4 | 0}" width="${10 + rnd() * 13 | 0}" height="${9 + rnd() * 10 | 0}"/>`; return `<g fill="${col}" opacity="${o}">${s}</g>`; };
+const prints = (x0, y0, x1, y1, col, o) => { let s = ''; for (let y = y0; y < y1; y += 24) for (let x = x0; x < x1; x += 28) if (rnd() > .3) s += `<rect x="${x + rnd() * 5 | 0}" y="${y + rnd() * 4 | 0}" width="${10 + rnd() * 13 | 0}" height="${9 + rnd() * 10 | 0}"/>`; return `<g class="pr" fill="${col}" opacity="${o}">${s}</g>`; };
 const river = 'M770,-20 C720,130 640,250 606,350 C570,460 480,560 424,740';
-$('lot').innerHTML = `<path d="${river}" fill="none" stroke="#CFE3C4" stroke-width="112"/><path d="${river}" fill="none" stroke="#7DB9EA" stroke-width="40"/>
-<text class="buf" fill="#0A3566" font-size="20"><textPath href="#rv" startOffset="47%">50 m river buffer</textPath></text><path id="rv" d="M798,-20 C748,130 668,255 634,355 C600,462 510,564 454,740" fill="none"/>` +
+const open = '922,470 1160,460 1160,680 892,680';
+$('lot').innerHTML = `<g class="site" aria-hidden="true"><rect class="land" width="1200" height="720"/>${[...jobs.map(j => j.p), open].map(p => `<polygon class="road" points="${p}" pathLength="1"/>`).join('')}</g><path class="flow" pathLength="1" d="${river}" fill="none" stroke="var(--bank)" stroke-width="112"/><path class="flow" pathLength="1" d="${river}" fill="none" stroke="var(--river)" stroke-width="40"/>
+<text class="buf" fill="var(--bankt)" font-size="20"><textPath href="#rv" startOffset="47%">50 m river buffer</textPath></text><path id="rv" d="M798,-20 C748,130 668,255 634,355 C600,462 510,564 454,740" fill="none"/>` +
   jobs.map(j => { const q = j.p.split(' ').map(a => a.split(',').map(Number)), xs = q.map(a => a[0]), ys = q.map(a => a[1]);
-    return `<a href="#${j.id}" data-id="${j.id}" aria-label="${j.t}"><clipPath id="c${j.n}"><polygon points="${j.p}"/></clipPath><polygon class="p" points="${j.p}" fill="var(--${j.c})"/><g clip-path="url(#c${j.n})" pointer-events="none">${prints(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), j.fg, .13)}</g>
+    return `<a href="#${j.id}" data-id="${j.id}" style="--d:${(1.3 + j.n * .16).toFixed(2)}s" aria-label="${j.t}"><clipPath id="c${j.n}"><polygon points="${j.p}"/></clipPath><polygon class="p" points="${j.p}" fill="var(--${j.c})"/><g clip-path="url(#c${j.n})" pointer-events="none">${prints(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), j.fg, .13)}</g>
 <text class="no" x="${j.at[0]}" y="${j.at[1]}" fill="${j.fg}" font-size="${j.n === 7 ? 40 : 54}" font-weight="700">${j.n}</text>${j.s.map((l, i) => `<text class="nm" x="${j.at[0] + (j.n === 7 ? 42 : 0)}" y="${j.at[1] + (j.n === 7 ? 0 : 44 + i * 36)}" fill="${j.fg}" font-size="30" font-weight="700">${l}</text>`).join('')}</a>`; }).join('') +
-  `<a href="#contact" aria-label="Open plot: get in touch"><polygon class="p" points="922,470 1160,460 1160,680 892,680" fill="#fff" stroke="#4A586B" stroke-width="3" stroke-dasharray="12 9"/><text class="nm" x="942" y="562" font-size="30" font-weight="700" fill="#101B2B">Open plot</text><text class="nm" x="942" y="598" font-size="23" fill="#101B2B">Your project here</text></a>
-<g transform="translate(1122,604)" fill="#101B2B"><path d="M0,-34 L13,24 L0,14 L-13,24Z"/><text x="-7" y="52" font-size="24" font-weight="700">N</text></g>`;
+  `<a href="#contact" style="--d:2.6s" aria-label="Open plot: get in touch"><polygon class="p" points="${open}" fill="var(--raise)" stroke="var(--soft)" stroke-width="3" stroke-dasharray="12 9"/><text class="nm" x="942" y="562" font-size="30" font-weight="700" fill="var(--ink)">Open plot</text><text class="nm" x="942" y="598" font-size="23" fill="var(--ink)">Your project here</text></a>
+<g transform="translate(1122,604)" fill="var(--ink)"><path d="M0,-34 L13,24 L0,14 L-13,24Z"/><text x="-7" y="52" font-size="24" font-weight="700">N</text></g>`;
+/* the plan builds up once: river, roads, zones, then buildings */
+const lot = $('lot');
+if (!calm && lot.getBoundingClientRect().top > innerHeight * .8) {
+  lot.querySelectorAll('.pr').forEach(g => [...g.children].forEach((b, i, a) => b.style.setProperty('--k', (i / a.length * .7).toFixed(2) + 's')));
+  lot.classList.add('bare'); let done = 0;
+  const finish = () => { clearTimeout(done); lot.classList.remove('bare', 'build'); seen.disconnect(); };
+  const seen = new IntersectionObserver(e => { if (!e[0].isIntersecting) return; seen.disconnect(); lot.classList.add('build'); done = setTimeout(finish, 4600); }, { threshold: .3 });
+  seen.observe(lot); lot.addEventListener('focusin', finish, { once: true }); addEventListener('beforeprint', finish, { once: true });
+}
 $('lots').innerHTML = jobs.map(j => `<li><a href="#${j.id}" style="--c:var(--${j.c});--t:${j.fg}"><b>${j.n}</b>${j.t}</a></li>`).join('');
 
 $('more').innerHTML = jobs.filter(j => detail[j.id]).map((j, n) => { const d = detail[j.id];
   const pic = d.trio ? `<div class="pic"><div class="trio"><div class="maps">${[['reuse', 'Reuse potential'], ['recharge', 'Recharge potential'], ['frisk', 'Flood risk']].map(m => `<figure><img src="img/${m[0]}.webp" alt="${m[1]} map of Gwalior" loading="lazy"><figcaption>${m[1]}</figcaption></figure>`).join('')}</div><figure><img src="img/cwin.webp" alt="Used water view of the Gwalior dashboard" loading="lazy" style="object-fit:contain"><button type="button" data-zoom="cwin" aria-label="Enlarge the dashboard view"></button></figure></div></div>`
     : `<div class="pic${d.fit ? ' fit' : ''}${d.cover ? ' cover' : ''}"><img src="img/${d.img}.webp" alt="${d.alt}" loading="lazy"${d.pos ? ` style="object-position:${d.pos}"` : ''}><button type="button" data-zoom="${d.img}" aria-label="Enlarge: ${d.alt}"></button></div>`;
-  return `<article class="job${n % 2 ? ' r' : ''}" id="${j.id}" style="--c:var(--${j.c});--t:${j.fg}">${pic}<div class="txt"><h2>${d.h}</h2><p class="where">${d.w}</p><p>${d.d}</p><ul>${d.l.map(x => `<li>${x}</li>`).join('')}</ul><div class="nums">${d.k.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>${d.a ? `<a class="btn ${j.fg === W ? 'light' : ''}" href="${d.a[1]}">${d.a[0]}</a>` : ''}</div></article>${d.extra ? `<section class="extra" id="${d.extra}" aria-label="${d.h}, results"></section>` : ''}`; }).join('');
+  return `<article class="job${n % 2 ? ' r' : ''}" id="${j.id}" style="--c:var(--${j.c});--t:${j.fg}">${pic}<div class="txt"><h2>${d.h}</h2><p class="where">${d.w}</p><p>${d.d}</p><ul>${d.l.map(x => `<li>${x}</li>`).join('')}</ul><div class="nums">${d.k.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>${d.a ? `<a class="btn out${j.fg === W ? ' light' : ''}" href="${d.a[1]}">${d.a[0]}</a>` : ''}</div></article>${d.extra ? `<section class="extra" id="${d.extra}" aria-label="${d.h}, results"></section>` : ''}`; }).join('');
 
 /* ---------- tables and maps from the two reports ---------- */
 const pics = a => `<div class="maps3">${a.map(m => `<figure><div><img src="img/${m[0]}.webp" alt="${m[1]}" loading="lazy" width="${m[2]}" height="${m[3]}"><button type="button" data-zoom="${m[0]}" aria-label="Enlarge: ${m[1]}"></button></div><figcaption>${m[4]}</figcaption></figure>`).join('')}</div>`;
 const table = (cap, head, rows) => `<table><caption>${cap}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
 const hbars = (cap, rows, max, col) => `<div class="hb" role="list" aria-label="${cap}"><h4>${cap}</h4>${rows.map(r => `<p role="listitem"><span>${r[0]}</span><i style="--c:${col};width:${(r[1] / max * 100).toFixed(1)}%"></i><b>${r[2] ?? r[1]}</b></p>`).join('')}</div>`;
-$('x-arctic').innerHTML = `<div class="wrap"><h3>Who lives below the new waterline</h3><p class="lead">Each column is a what-if height for the sea, not a forecast with a date.</p><div class="two"><div>
+$('x-arctic').innerHTML = `<div class="wrap"><h3>Who lives below the new waterline</h3><p class="lead">Each height is a what-if for the sea, not a forecast with a date.</p>
+<div class="sea"><div class="staff" aria-hidden="true"><div class="tube"><i id="tide"></i></div>${[0, 25, 50, 75].map(m => `<span class="m" style="--m:${m}">${m} m</span>`).join('')}${[[2.4, 'Highest point in the Maldives'], [7.5, 'All of Greenland’s ice melted'], [75, 'All the ice on Earth melted']].map(m => `<span class="mark" style="--m:${m[0]}">${m[1]}</span>`).join('')}</div>
+<div class="rise"><label for="lvl">Raise the sea</label><output id="lvo" for="lvl"></output><input type="range" id="lvl" min="0" max="3" step="1" value="0"><p class="ticks" aria-hidden="true"><span>2 m</span><span>7.5 m</span><span>15 m</span><span>75 m</span></p>
+<div class="crowd" id="crowd"></div><p class="small">Each dot is one million people, 2023. Blue: living below the chosen sea level. Grey: living below 75 m, or 7.5 m for the Maldives.</p></div></div>
+<div class="two"><div>
 ${table('People living below each sea level, 2023, in millions', ['Country', '2 m', '7.5 m', '15 m', '75 m'], [['India', '5.6', '93.9', '137.8', '433.0'], ['Bangladesh', '4.7', '85.2', '130.5', '170.7'], ['Sri Lanka', '0.6', '4.9', '7.1', '12.9'], ['Maldives', '0.01', '0.5', 'n/a', 'n/a']])}
 <p class="small">The highest point in the Maldives is about 2.4 m, so the larger rises cover the whole country. 7.5 m stands for the whole Greenland ice sheet melting, and 75 m for all the ice on Earth.</p></div>
 ${hbars('What counts towards coastal risk, % of the score', [['Transport links', 19], ['Sea level rise', 15], ['Population', 13], ['Mangroves', 12], ['Storms and surge', 10], ['Hospitals', 8], ['Land use', 8], ['Slope and shoreline', 8], ['Rivers and floods', 7]], 19, 'var(--climate)')}</div>
@@ -54,6 +68,16 @@ ${table('The two destinations compared', ['', 'Agartala', 'Unakoti'], [['Visitor
 ${hbars('Tourists in Tripura, by year', [['2017–18', 483488, '4.83 lakh'], ['2018–19', 529815, '5.30 lakh'], ['2019–20', 586135, '5.86 lakh'], ['2020–21', 74345, '0.74 lakh'], ['2021–22', 196856, '1.97 lakh'], ['2022–23', 284836, '2.85 lakh']], 586135, '#D9A900')}</div>
 <div class="pair">${pics([['m_agartala', 'Study area map of Agartala', 2000, 1414, 'Agartala study area. White line: the area chosen for the master plan.'], ['m_unakoti', 'Study area map of Unakoti', 2000, 1414, 'Unakoti study area, drawn the same way.']])}</div>
 <p class="small">Visitor numbers: Tripura Tourism Development Corporation. Maps: IPE Global.</p></div>`;
+
+/* ---------- sea level slider ---------- */
+const seas = [2, 7.5, 15, 75], folk = [['India', 5.6, 93.9, 137.8, 433.0], ['Bangladesh', 4.7, 85.2, 130.5, 170.7], ['Sri Lanka', .6, 4.9, 7.1, 12.9], ['Maldives', .01, .5, null, null]];
+const dots = n => { const c = Math.floor(n / 10), x = v => `calc(var(--u)*${v})`; return `polygon(0 0,${x(c + 1)} 0,${x(c + 1)} ${x(n - c * 10)},${x(c)} ${x(n - c * 10)},${x(c)} 100%,0 100%)`; };
+$('crowd').innerHTML = folk.map((f, i) => `<div><b>${f[0]}</b><span id="f${i}"></span><div class="ppl" aria-hidden="true"><i style="clip-path:${dots(f[4] ?? f[2])}"></i><i class="in" id="d${i}"></i></div></div>`).join('');
+const setSea = i => {
+  $('tide').style.transform = `translateY(${(100 - seas[i] / 75 * 100).toFixed(2)}%)`; $('lvo').textContent = seas[i] + ' m'; $('lvl').setAttribute('aria-valuetext', seas[i] + ' metres');
+  folk.forEach((f, n) => { const v = f[i + 1]; $('f' + n).textContent = v === null ? 'whole country covered' : (v < .1 ? v : v.toFixed(1)) + ' million'; $('d' + n).style.clipPath = dots(v ?? f[2]); });
+};
+$('lvl').addEventListener('input', e => setSea(+e.target.value)); setSea(+$('lvl').value);
 
 const zoom = $('zoom');
 document.addEventListener('click', e => { const b = e.target.closest('[data-zoom]'); if (!b) return; const im = zoom.querySelector('img'); im.src = `img/${b.dataset.zoom}.webp`; im.alt = b.getAttribute('aria-label').replace('Enlarge: ', ''); zoom.showModal(); });
@@ -69,6 +93,20 @@ $('line').innerHTML = [
   ['w endw', 'June – August 2022', 'Intern, Town and Country Planning, Haryana', 'Compared state building bylaws with the National Building Code.'],
   ['e nw', '2020 – 2024', 'Bachelor of Planning', 'School of Planning and Architecture, New Delhi']
 ].map(r => `<li class="${r[0]}"><i style="--c:var(--${r[0][0] === 'e' ? 'water' : 'civic'})"></i><time>${r[1]}</time><h3>${r[2]}</h3><p>${r[3]}</p></li>`).join('');
+
+/* the two lines are drawn as the page scrolls, with a train at the end of each */
+const track = $('line').parentNode, stops = [...$('line').children];
+function ride() {
+  const top = $('line').getBoundingClientRect().top, tip = innerHeight * .68 - top, cut = (v, h) => Math.max(0, Math.min(1, v / h)).toFixed(3);
+  let study = 0, work = 0;
+  stops.forEach((s, i) => {
+    const a = s.offsetTop, h = s.offsetHeight, skip = i ? 0 : 14, last = i === stops.length - 1, end = s.classList.contains('endw');
+    s.style.setProperty('--fs', cut(tip - a - skip, last ? 16 : h - skip)); s.style.setProperty('--fw', cut(tip - a - skip, end ? 16 : h - skip));
+    s.classList.toggle('past', tip >= a + 16); if (last) study = a + 16; if (end) work = a + 16;
+  });
+  [['tr-s', study], ['tr-w', work]].forEach(([id, far]) => $(id).style.transform = `translateY(${Math.max(16, Math.min(far, tip))}px)`);
+}
+if (!calm) { track.classList.add('ride'); addEventListener('scroll', ride, { passive: true }); new ResizeObserver(ride).observe($('line')); ride(); }
 
 /* ---------- test design ---------- */
 const T = [
@@ -87,9 +125,13 @@ $('views').addEventListener('change', e => setV(+e.target.value)); setV(0);
 /* ---------- layer stack ---------- */
 const deck = $('deck'), sheets = [...deck.children], steps = [...document.querySelectorAll('.steps li')];
 sheets.forEach((s, i) => s.style.setProperty('--i', i));
-const bar = document.querySelector('.bar'), hero = document.querySelector('.hero');
+const hero = document.querySelector('.hero'), navs = [...document.querySelectorAll('.bar nav a')];
+/* section on the page, and the link in the top bar that it belongs to */
+const places = [['plan', '#plan'], ['hotspots', '#hotspots'], ['dashboard', '#plan'], ['route', '#route'], ['contact', '#contact']];
 function onScroll() {
-  bar.classList.toggle('on', scrollY > hero.offsetHeight - 125);
+  let here = ''; for (const [id, to] of places) if ($(id).getBoundingClientRect().top < innerHeight * .4) here = to;
+  if (scrollY + innerHeight > document.documentElement.scrollHeight - 4) here = '#contact';
+  navs.forEach(n => n.getAttribute('href') === here ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current'));
   const mid = innerHeight * (innerWidth > 900 ? .55 : .9); let k = 0;
   steps.forEach((s, i) => { if (s.getBoundingClientRect().top < mid) k = i; });
   steps.forEach((s, i) => s.classList.toggle('on', i === k)); sheets.forEach((s, i) => s.classList.toggle('up', i > k));
@@ -97,7 +139,25 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
 
-$('copy').onclick = async e => { try { await navigator.clipboard.writeText('tparshav@gmail.com'); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select the address to copy'; } setTimeout(() => e.target.textContent = 'Copy address', 2500); };
+/* ---------- light and dark ---------- */
+const root = document.documentElement, look = $('look'), isDark = () => root.dataset.look === 'dark';
+look.setAttribute('aria-checked', isDark());
+look.onclick = () => {
+  const turn = () => { root.dataset.look = isDark() ? 'light' : 'dark'; look.setAttribute('aria-checked', isDark()); dispatchEvent(new Event('look')); try { localStorage.setItem('look', root.dataset.look); } catch {} };
+  if (calm || !document.startViewTransition) turn();
+  else { const r = look.getBoundingClientRect(); root.style.setProperty('--lx', r.left + r.width / 2 + 'px'); root.style.setProperty('--ly', r.top + r.height / 2 + 'px'); document.startViewTransition(turn); }
+};
+
+/* ---------- buttons ---------- */
+const copy = $('copy'), says = copy.firstElementChild;
+copy.onclick = async () => { try { await navigator.clipboard.writeText('tparshav@gmail.com'); says.textContent = 'Copied'; copy.classList.add('done'); } catch { says.textContent = 'Select the address to copy'; } setTimeout(() => { says.textContent = 'Copy address'; copy.classList.remove('done'); }, 2500); };
+/* a ring where the button was pressed, like a drop landing on the map. From the keyboard it starts in the middle */
+if (!calm) document.addEventListener('click', e => {
+  const b = e.target.closest('.btn,#k-rain'); if (!b) return;
+  const r = b.getBoundingClientRect(), o = document.createElement('i'); o.className = 'ring';
+  o.style.left = (e.detail ? e.clientX - r.left : r.width / 2) - b.clientLeft + 'px'; o.style.top = (e.detail ? e.clientY - r.top : r.height / 2) - b.clientTop + 'px';
+  o.onanimationend = () => o.remove(); b.append(o);
+});
 
 /* ---------- the map ---------- */
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -120,24 +180,29 @@ Promise.all([load(base + 'data/dem.png'), load(base + 'img/hot.webp'), fetch(bas
   }
   const levels = []; for (let e = 360; e <= 2700; e += e < 1000 ? 20 : 100) levels.push([e, trace(e)]);
   /* relief shading */
-  const rc = new OffscreenCanvas(w, H), rx = rc.getContext('2d'), id = rx.createImageData(w, H);
+  const rc = new OffscreenCanvas(w, H), rx = rc.getContext('2d'), id = rx.createImageData(w, H), gc = new OffscreenCanvas(w, H), gx2 = gc.getContext('2d'), ig = gx2.createImageData(w, H); // blue inside the city, charcoal around it
   for (let j = 0; j < H; j++) for (let i = 0; i < w; i++) {
     const o = j * w + i, gx = z[Math.min(o + 1, o - i + w - 1)] - z[Math.max(o - 1, o - i)], gy = z[Math.min(j + 1, H - 1) * w + i] - z[Math.max(j - 1, 0) * w + i];
     const s = Math.max(0, Math.min(1, .46 + (gx + gy) * .0052)), q = o * 4; id.data[q] = 5 + 78 * s; id.data[q + 1] = 34 + 122 * s; id.data[q + 2] = 78 + 142 * s; id.data[q + 3] = 255;
-  } rx.putImageData(id, 0, 0);
+    const v = 12 + 150 * s * s; ig.data[q] = v; ig.data[q + 1] = v * 1.01; ig.data[q + 2] = v * 1.04; ig.data[q + 3] = 255;
+  } rx.putImageData(id, 0, 0); gx2.putImageData(ig, 0, 0);
   const poly = r => { const p = new Path2D(); r.forEach(g => g.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0] * w, q[1] * H))); return p; };
   const city = poly(J.city), streams = poly(J.streams), cxm = (hb[0] + hb[2]) / 2 * w, cym = (hb[1] + hb[3]) / 2 * H, chm = (hb[3] - hb[1]) * H;
-  const M = $('map'), Q = $('probe'), m = M.getContext('2d'), q = Q.getContext('2d'); let vw, vh, dpr, S, ox, oy, shown = calm ? levels.length : 0, cur = null;
+  const rain = makeRain({ z, w, H, streams, canvas: $('rain'), hero, calm, view: () => ({ vw, vh, dpr, S, ox, oy }) });
+  const M = $('map'), Q = $('probe'), m = M.getContext('2d'), q = Q.getContext('2d'); const panel = document.querySelector('.panel'), cut = $('cut'), ct = cut.getContext('2d'); let vw, vh, dpr, S, ox, oy, pl, cw, ch, shown = calm ? levels.length : 0, cur = null;
   function size() {
     vw = hero.clientWidth; vh = hero.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); for (const k of [M, Q]) { k.width = vw * dpr; k.height = vh * dpr; }
-    const phone = vw <= 900, X = vw * (phone ? .5 : .655), Y = vh * (phone ? .665 : .475);
-    S = Math.max(vh * (phone ? .42 : .8) / chm, X / cxm, (vw - X) / (w - cxm), Y / cym, (vh - Y) / (H - cym)); ox = X - cxm * S; oy = Y - cym * S; draw(); probe();
+    const phone = vw <= 900; pl = phone ? vw : panel.offsetLeft; cw = cut.clientWidth; ch = cut.clientHeight; cut.width = cw * dpr; cut.height = ch * dpr;
+    /* the city sits between the name and the panel. On phones it sits between the buttons and the panel */
+    const intro = document.querySelector('.intro'), X = phone ? vw / 2 : Math.max((intro.offsetLeft + intro.offsetWidth + pl) / 2, pl - 330), Y = phone ? (intro.offsetTop + intro.offsetHeight + panel.offsetTop) / 2 + 30 : vh * .53;
+    S = Math.max(phone ? vh * .42 / chm : Math.min(vh * .8 / chm, (pl - intro.offsetLeft - intro.offsetWidth + 60) / ((hb[2] - hb[0]) * w)), X / cxm, (vw - X) / (w - cxm), Y / cym, (vh - Y) / (H - cym)); ox = X - cxm * S; oy = Y - cym * S; draw(); probe(); rain.resize();
   }
   const T0 = k => k.setTransform(dpr * S, 0, 0, dpr * S, dpr * ox, dpr * oy), T1 = k => k.setTransform(dpr, 0, 0, dpr, 0, 0), on = k => $('k-' + k).checked;
-  function lines(k, list) { list.forEach(([e, p]) => { const major = e % 100 === 0; k.lineWidth = (major ? 1.3 : .7) / S; k.strokeStyle = `rgba(255,255,255,${major ? .62 : .34})`; k.stroke(p); }); }
+  function lines(k, list) { list.forEach(([e, p]) => { const major = e % 100 === 0; k.lineWidth = (major ? 1.3 : .7) / S; k.strokeStyle = `rgba(255,255,255,${isDark() ? (major ? .42 : .2) : major ? .62 : .34})`; k.stroke(p); }); }
   function draw() {
-    T1(m); m.fillStyle = '#0A3566'; m.fillRect(0, 0, vw, vh); T0(m); m.imageSmoothingQuality = 'high';
-    if (on('relief')) { m.drawImage(rc, 0, 0); m.save(); const out = new Path2D(); out.rect(0, 0, w, H); out.addPath(city); m.fillStyle = 'rgba(8,38,80,.5)'; m.fill(out, 'evenodd'); m.restore(); }
+    T1(m); const dark = isDark(), fade = dark ? '12,13,15' : '8,38,80'; m.fillStyle = dark ? '#0E1012' : '#0A3566'; m.fillRect(0, 0, vw, vh); T0(m); m.imageSmoothingQuality = 'high';
+    if (on('relief')) { m.drawImage(dark ? gc : rc, 0, 0); if (!dark) { m.fillStyle = 'rgba(8,38,80,.5)'; m.fillRect(0, 0, w, H); } }
+    m.save(); m.clip(city); if (on('relief')) m.drawImage(rc, 0, 0); else { m.fillStyle = '#0A3566'; m.fillRect(0, 0, w, H); } m.restore();
     if (on('contours')) lines(m, levels.slice(0, shown));
     m.lineJoin = 'round';
     if (on('streams')) { m.save(); m.clip(city); m.lineWidth = 2.2 / S; m.strokeStyle = '#7fd4ff'; m.stroke(streams); m.restore(); }
@@ -145,24 +210,43 @@ Promise.all([load(base + 'data/dem.png'), load(base + 'img/hot.webp'), fetch(bas
     m.lineWidth = 2.6 / S; m.strokeStyle = '#fff'; m.stroke(city);
     if (on('places')) for (const p of J.places) { m.beginPath(); m.arc(p[0] * w, p[1] * H, 5 / S, 0, 7); m.fillStyle = '#F6D64A'; m.fill(); m.lineWidth = 1.5 / S; m.strokeStyle = '#101B2B'; m.stroke(); }
     T1(m); const phone = vw <= 900, g = phone ? m.createLinearGradient(0, 60, 0, vh * .5) : m.createLinearGradient(0, 0, vw * .5, 0);
-    g.addColorStop(0, 'rgba(8,38,80,.94)'); g.addColorStop(phone ? .72 : .5, 'rgba(8,38,80,.8)'); g.addColorStop(1, 'rgba(8,38,80,0)'); m.fillStyle = g; m.fillRect(0, 0, vw, phone ? vh * .5 : vh);
-    if (!phone) { /* graticule ticks */ m.fillStyle = m.strokeStyle = '#fff'; m.font = '400 14px Antonio'; m.lineWidth = 1; for (let lo = 77.8; lo < 78.34; lo += .05) { const x = ox + (lo * Math.PI / 180 * R - a) / (c - a) * w * S; if (x < vw * .46 || x > vw - 40) continue; m.fillRect(x, 60, 1, 10); m.fillText(lo.toFixed(2) + '° E', x + 5, 74); }
-      for (let la = 30.2; la < 30.5; la += .05) { const y = oy + (d - R * Math.asinh(Math.tan(la * Math.PI / 180))) / (d - b) * H * S; if (y < 90 || y > vh - 330) continue; m.fillRect(vw - 10, y, 10, 1); m.fillText(la.toFixed(2) + '° N', vw - 64, y + 5); } }
+    g.addColorStop(0, `rgba(${fade},.94)`); g.addColorStop(phone ? .72 : .5, `rgba(${fade},.8)`); g.addColorStop(1, `rgba(${fade},0)`); m.fillStyle = g; m.fillRect(0, 0, vw, phone ? vh * .5 : vh);
+    if (!phone) { /* graticule ticks */ m.fillStyle = m.strokeStyle = '#fff'; m.font = '400 14px Antonio'; m.lineWidth = 1; for (let lo = 77.8; lo < 78.34; lo += .05) { const x = ox + (lo * Math.PI / 180 * R - a) / (c - a) * w * S; if (x < vw * .46 || x > pl - 60) continue; m.fillRect(x, 60, 1, 10); m.fillText(lo.toFixed(2) + '° E', x + 5, 76); }
+      for (let la = 30.2; la < 30.5; la += .05) { const y = oy + (d - R * Math.asinh(Math.tan(la * Math.PI / 180))) / (d - b) * H * S; T0(m); const taken = [64, 36, 8].some(e => m.isPointInPath(city, (pl - e) * dpr, y * dpr)); T1(m); if (y < 90 || y > vh - 20 || taken) continue; m.fillRect(pl - 10, y, 10, 1); m.fillText(la.toFixed(2) + '° N', pl - 64, y + 5); } }
   }
   function probe() {
     if (!cur) { const x = (78.0419 * Math.PI / 180 * R - a) / (c - a) * w, y = (d - R * Math.asinh(Math.tan(30.3244 * Math.PI / 180))) / (d - b) * H; cur = [x, y]; }
     const [x, y] = cur, e = at(x, y); T1(q); q.clearRect(0, 0, vw, vh);
-    T0(q); q.lineWidth = 2.4 / S; q.strokeStyle = '#FF8A6B'; q.lineCap = 'round'; q.stroke(trace(e + .013)); T1(q);
+    T0(q); q.lineWidth = 2.4 / S; q.strokeStyle = isDark() ? '#FF9A4D' : '#FF8A6B'; q.lineCap = 'round'; q.stroke(trace(e + .013)); T1(q);
     if (vw <= 900) q.clearRect(0, 0, vw, vh * .38); else { q.globalCompositeOperation = 'destination-out'; const g = q.createLinearGradient(vw * .28, 0, vw * .46, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); q.fillStyle = g; q.fillRect(0, 0, vw * .46, vh); q.globalCompositeOperation = 'source-over'; }
     const X = ox + x * S, Y = oy + y * S; q.strokeStyle = '#fff'; q.lineWidth = 2; q.beginPath(); q.arc(X, Y, 9, 0, 7); q.moveTo(X - 18, Y); q.lineTo(X - 5, Y); q.moveTo(X + 5, Y); q.lineTo(X + 18, Y); q.moveTo(X, Y - 18); q.lineTo(X, Y - 5); q.moveTo(X, Y + 5); q.lineTo(X, Y + 18); q.stroke();
     const lo = (a + x / w * (c - a)) / R * 180 / Math.PI, la = Math.atan(Math.sinh((d - y / H * (d - b)) / R)) * 180 / Math.PI;
-    $('r-m').textContent = Math.round(e) + ' m'; $('r-ll').textContent = `${la.toFixed(4)}° N, ${lo.toFixed(4)}° E`;
+    $('r-m').textContent = Math.round(e); $('r-la').textContent = la.toFixed(4) + '° N'; $('r-lo').textContent = lo.toFixed(4) + '° E';
+    if (ch) slice(x, y, e);
+  }
+  /* the ground along a west to east line through the pointer, for the part of the map in view */
+  function slice(x, y, e) {
+    const x0 = (vw * .36 - ox) / S, x1 = (pl - ox) / S, top = 16, low = ch - 16, h = []; for (let i = 0; i <= cw; i++) h.push(at(x0 + (x1 - x0) * i / cw, y));
+    const p = Math.max(5, Math.min(cw - 5, (x - x0) / (x1 - x0) * cw)); h[Math.round(p)] = e;
+    const a = Math.min(...h, e), b = Math.max(...h, e), Y = v => low - (v - a) / Math.max(b - a, 60) * (low - top - 6);
+    const dark = isDark(), tone = o => dark ? `rgba(255,255,255,${o})` : `rgba(21,28,40,${o})`, mark = dark ? '#FF9A4D' : '#C2410C';
+    ct.setTransform(dpr, 0, 0, dpr, 0, 0); ct.clearRect(0, 0, cw, ch); ct.lineWidth = 1; ct.strokeStyle = tone(.13); ct.beginPath(); for (const g of [top, (top + low) / 2, low]) { ct.moveTo(0, Math.round(g) + .5); ct.lineTo(cw, Math.round(g) + .5); } ct.stroke();
+    ct.beginPath(); h.forEach((v, i) => ct.lineTo(i, Y(v))); ct.strokeStyle = tone(.95); ct.lineWidth = 1.5; ct.lineJoin = 'round'; ct.stroke(); ct.lineTo(cw, low); ct.lineTo(0, low); ct.fillStyle = dark ? tone(.07) : 'rgba(5,99,193,.12)'; ct.fill();
+    /* dashed: the height at the pointer. The pale band marks where the pointer is */
+    ct.fillStyle = tone(.09); ct.fillRect(p - 9, top, 18, low - top); ct.setLineDash([4, 4]); ct.strokeStyle = tone(.45); ct.lineWidth = 1; ct.beginPath(); ct.moveTo(0, Y(e)); ct.lineTo(cw, Y(e)); ct.stroke(); ct.setLineDash([]);
+    ct.font = '400 12px Outfit'; ct.fillStyle = dark ? '#A9ADB3' : '#4A586B'; ct.fillText(`${Math.round(b)} m highest`, 0, 11); ct.fillText(`${Math.round(a)} m lowest`, 0, ch - 2);
+    ct.beginPath(); ct.arc(p, Y(e), 5, 0, 7); ct.fillStyle = mark; ct.fill(); ct.lineWidth = 2; ct.strokeStyle = dark ? '#17191C' : '#fff'; ct.stroke();
   }
   let wait = 0; const move = e => { const r = Q.getBoundingClientRect(); cur = [(e.clientX - r.left - ox) / S, (e.clientY - r.top - oy) / S]; if (!wait) wait = requestAnimationFrame(() => { wait = 0; probe(); }); };
   Q.addEventListener('pointermove', move); Q.addEventListener('pointerdown', move);
-  document.querySelector('.key').addEventListener('change', draw);
+  panel.addEventListener('change', draw); addEventListener('look', () => { draw(); probe(); });
+  /* rain button, and a click on the map to pour water */
+  const rb = $('k-rain'), names = calm ? ['Show where rain gathers', 'Hide rain paths'] : ['Start the rain', 'Stop the rain'], hint = $('r-hint'), said = hint.textContent; let wetOn = false;
+  const rl = rb.firstElementChild; rl.textContent = names[0]; rb.disabled = false;
+  rb.onclick = () => { wetOn = !wetOn; rl.textContent = names[+wetOn]; rb.classList.toggle('on', wetOn); hint.textContent = !wetOn ? said : calm ? 'Lines show where water would gather, from the shape of the land.' : 'Drops follow the shape of the land. Click the map to pour water.'; rain.set(wetOn); };
+  Q.addEventListener('click', e => { const r = Q.getBoundingClientRect(); rain.pour((e.clientX - r.left - ox) / S, (e.clientY - r.top - oy) / S); });
   size(); addEventListener('resize', () => { if (hero.clientWidth !== vw || Math.abs(hero.clientHeight - vh) > 90) size(); foot(); });
-  document.fonts?.ready.then(draw);
+  document.fonts?.ready.then(() => { draw(); probe(); });
   if (!calm) { const t0 = performance.now(); (function grow(t) { const n = Math.min(levels.length, Math.max(1, Math.round((t - t0) / 1700 * levels.length))); if (n !== shown) { shown = n; draw(); } if (n < levels.length) requestAnimationFrame(grow); })(t0); }
   function foot() { const f = $('foot'), k = f.getContext('2d'), W1 = f.clientWidth, H1 = f.clientHeight; f.width = W1 * dpr; f.height = H1 * dpr; const s = Math.max(W1 / w, H1 / H) * 1.5; k.setTransform(dpr * s, 0, 0, dpr * s, dpr * (W1 - w * s) * .9, 0); k.strokeStyle = 'rgba(255,255,255,.13)'; k.lineWidth = 1 / s; levels.forEach(l => k.stroke(l[1])); }
   foot(); document.body.dataset.ready = 1;

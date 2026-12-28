@@ -15,6 +15,8 @@
 <meta property="og:image" content="https://parshavtopu.github.io/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<script>/* light or dark, set before the first paint: the visitor's last choice, or else their device setting */
+document.documentElement.dataset.look = (() => { try { const s = localStorage.getItem('look'); if (s === 'light' || s === 'dark') return s; } catch {} return matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'; })();</script>
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -28,27 +30,45 @@
     <a class="wide" href="#route">Route so far</a>
     <a href="#contact">Contact</a>
   </nav>
+  <button type="button" id="look" role="switch" aria-checked="false" aria-label="Dark theme" title="Light or dark theme"><i></i>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M5.300 18.700 7 17M17 7l1.700-1.700"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg>
+  </button>
 </header>
 
 <main id="top">
 <section class="hero" aria-label="Introduction">
   <canvas id="map" aria-hidden="true"></canvas>
+  <canvas id="rain" aria-hidden="true"></canvas>
   <canvas id="probe" aria-hidden="true"></canvas>
   <div class="intro">
     <h1>Parshav<br>Topu</h1>
     <p class="claim">I map where water and cities meet.</p>
     <p>Planner and geospatial analyst, studying Hydro and Renewable Energy at IIT Roorkee.</p>
-    <p class="acts"><a class="btn light" href="#plan">See the projects</a> <a class="btn line" href="#contact">Get in touch</a></p>
+    <p class="acts"><a class="btn light down" href="#plan">See the projects</a> <a class="btn line" href="#contact">Get in touch</a></p>
   </div>
-  <fieldset class="key">
-    <legend>Dehradun, map layers</legend>
-    <label><input type="checkbox" id="k-relief" checked><i class="s relief"></i>Relief</label>
-    <label><input type="checkbox" id="k-contours" checked><i class="s contour"></i>Contours</label>
-    <label><input type="checkbox" id="k-streams" checked><i class="s stream"></i>Streams</label>
-    <label><input type="checkbox" id="k-hot"><i class="s hotspot"></i>Flood hotspots</label>
-    <label><input type="checkbox" id="k-places"><i class="s place"></i>Reported waterlogging</label>
-  </fieldset>
-  <p class="read"><b id="r-m">640 m</b><span id="r-ll">30.3244° N, 78.0419° E</span><span id="r-hint">Move across the map. The bright line joins ground at the same height.</span></p>
+  <section class="panel" aria-label="Map of Dehradun">
+    <div class="card high">
+      <h2>Height at the pointer</h2>
+      <p class="big"><b id="r-m">672</b> m</p>
+      <canvas id="cut" aria-hidden="true"></canvas>
+      <p class="ends"><span>West</span><span>Slice through the land</span><span>East</span></p>
+    </div>
+    <p class="card num"><span>Latitude</span><b id="r-la">30.3244° N</b></p>
+    <p class="card num"><span>Longitude</span><b id="r-lo">78.0419° E</b></p>
+    <fieldset class="card key">
+      <legend>Map layers</legend>
+      <label><i class="s relief"></i><span>Relief</span><input type="checkbox" id="k-relief" checked></label>
+      <label><i class="s contour"></i><span>Contours</span><input type="checkbox" id="k-contours" checked></label>
+      <label><i class="s stream"></i><span>Streams</span><input type="checkbox" id="k-streams" checked></label>
+      <label><i class="s hotspot"></i><span>Flood hotspots</span><input type="checkbox" id="k-hot"></label>
+      <label><i class="s place"></i><span>Reported waterlogging</span><input type="checkbox" id="k-places"></label>
+    </fieldset>
+    <div class="card wet">
+      <p id="r-hint">Move across the map. The bright line joins ground at the same height.</p>
+      <button type="button" id="k-rain" disabled><span>Start the rain</span></button>
+    </div>
+  </section>
 </section>
 
 <section class="plan" id="plan">
@@ -139,7 +159,7 @@
     <div class="top2">
       <h2>Dehradun water planning</h2>
       <div><p>A live dashboard for planners. It shows where water collects, who lives beside it and where rain could be stored.</p>
-      <p class="acts"><a class="btn light" href="https://parshavtopu.github.io/Dehradun-Dashboard/">Open the live dashboard</a></p></div>
+      <p class="acts"><a class="btn light out" href="https://parshavtopu.github.io/Dehradun-Dashboard/">Open the live dashboard</a></p></div>
     </div>
     <div class="views" role="radiogroup" aria-label="Dashboard view" id="views"></div>
     <figure class="screen"><img id="vimg" src="img/d_water.webp" width="1800" height="1013" alt=""><figcaption id="vcap"></figcaption></figure>
@@ -153,7 +173,7 @@
   <div class="wrap">
     <div class="top2"><h2>Route so far</h2><p class="lines"><i style="--c:var(--water)"></i>Study line <i style="--c:var(--civic)"></i>Work line</p></div>
     <div class="cols">
-      <ol class="line" id="line"></ol>
+      <div class="track"><ol class="line" id="line"></ol><i class="train" id="tr-s" style="--c:var(--water)" aria-hidden="true"></i><i class="train w" id="tr-w" style="--c:var(--civic)" aria-hidden="true"></i></div>
       <aside>
         <img src="img/photo.webp" width="480" height="550" alt="Parshav Topu" loading="lazy">
         <h3>Key to skills</h3>
@@ -175,7 +195,7 @@
   <canvas id="foot" aria-hidden="true"></canvas>
   <div class="wrap">
     <h2>Have a place that needs mapping?</h2>
-    <p class="mail"><a href="mailto:tparshav@gmail.com">tparshav@gmail.com</a> <button class="btn line" id="copy" type="button">Copy address</button></p>
+    <p class="mail"><a href="mailto:tparshav@gmail.com">tparshav@gmail.com</a> <button class="btn line" id="copy" type="button"><span aria-live="polite">Copy address</span></button> <a class="btn line out" href="https://www.linkedin.com/in/parshav-topu-3b3129213">LinkedIn</a></p>
     <dl class="block">
       <div><dt>Compiled by</dt><dd>Parshav Topu, Roorkee</dd></div>
       <div><dt>Terrain</dt><dd>SRTM 1 arc-second</dd></div>
@@ -187,6 +207,7 @@
 </footer>
 
 <dialog id="zoom"><button type="button" class="btn" id="zx">Close</button><div class="pan" tabindex="0"><img alt=""></div></dialog>
+<script src="js/rain.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>
