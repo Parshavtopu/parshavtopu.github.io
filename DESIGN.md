@@ -14,9 +14,9 @@
 | hot | `#FF5A36` | what is selected or flagged on a map |
 | climate `#5B4B9A`, land `#2F7A4B`, civic `#B8321C`, visit `#F6D64A` | | one per project type, as on a zoning plan |
 
-`night #0E1012`, `glass` (74% charcoal, blurred), `line` and `pale #B4B8BE` belong to the opening screen and the top bar: charcoal ground, city in blue, orange `#FF9A4D` for the pointer height. Trial theme from a dark dashboard reference chosen by Ananya.
+**Two themes.** `data-look` on `<html>` is `light` or `dark`. It follows the device until the visitor uses the switch, then their choice is kept in the browser. Every token has a value for each theme at the top of `css/site.css`; use tokens, not raw colours. `coal #101B2B` is the one dark that never flips, for text on white. Light: blue opening map, pale glass bar and panel, white pages. Dark: charcoal map with the city in blue, orange `#FF9A4D` at the pointer, charcoal pages, project colours toned down.
 
-One light look. Text contrast is 4.5:1 or more; ink text on yellow.
+Text contrast is 4.5:1 or more; ink text on yellow.
 
 ## Type
 Antonio 700 for headings, 400 for figures and coordinates. Lato 400/700 for text, 17px, lines under 68 characters.
@@ -27,12 +27,13 @@ Scale: 14, 17, 20, 26, 36, 52, clamp to 104 for the name.
 8px steps. Sections 96px (56 on phones). Content 1240px. Corners square, like sheets and plots. Exception: map controls (side panel, layer switches, top bar links) and the two opening buttons are round: 16px cards, pill buttons. No shadows.
 
 ## Components
-**Top bar:** translucent dark `glass`, so the page passes under it, with the name and no icon. Hover shows a faint pill, the section on screen a white one.
+**Top bar:** translucent `glass`, so the page passes under it, with the name and no icon. Hover shows a faint pill, the section on screen a solid one. The theme switch sits at the right end.
 **Side panel:** height at the pointer, a west to east slice of the ground, position, layers, rain. A column on the right above 900px, a sheet at the bottom below that. In the slice, the dashed line is the height at the pointer. All figures come from `data/dem.png`.
 Buttons are 48px high: solid ink or outlined. Focus is a 3px `hot` outline. Layer switches are real checkboxes. Images with fine detail open full size.
 
 ## Motion
 Contours draw once from low to high ground. Layers follow the scroll. All of it stops with "reduce motion".
+- **Theme switch:** the new theme opens as a circle from the switch. With "reduce motion" it changes at once.
 - **Buttons:** water rises on hover, a ring spreads from the click like a drop on the map, the button gives a little when pressed. Icons move the way the link goes: down the page, or out of the site. Pictures that open full size carry a plus.
 - **Rain:** off until the visitor presses the button. Drops take the downhill path from the elevation data, and a line gets wider as more drops share it. With "reduce motion" the button shows a still picture of the same paths.
 - **Layout plan:** builds up once, in about 4 seconds: river, roads, zones, buildings. It finishes at once if someone tabs into it.

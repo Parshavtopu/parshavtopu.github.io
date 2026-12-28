@@ -15,6 +15,8 @@
 <meta property="og:image" content="https://parshavtopu.github.io/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<script>/* light or dark, set before the first paint: the visitor's last choice, or else their device setting */
+document.documentElement.dataset.look = (() => { try { const s = localStorage.getItem('look'); if (s === 'light' || s === 'dark') return s; } catch {} return matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'; })();</script>
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -28,6 +30,10 @@
     <a class="wide" href="#route">Route so far</a>
     <a href="#contact">Contact</a>
   </nav>
+  <button type="button" id="look" role="switch" aria-checked="false" aria-label="Dark theme" title="Light or dark theme"><i></i>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M5.300 18.700 7 17M17 7l1.700-1.700"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg>
+  </button>
 </header>
 
 <main id="top">
