@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parshav Topu: maps, water and cities</title>
+<meta name="claude:search" content="Portfolio website of Parshav Topu, a planner and geospatial analyst. It opens on an explorable contour map of Dehradun, shows seven projects as plots on a land-use plan, explains a flood study with stacked map layers and draws the career as a route map.">
+<meta name="description" content="Portfolio of Parshav Topu, planner and geospatial analyst. Flood maps, water dashboards, land cover and district plans.">
+<link rel="preload" href="fonts/antonio-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://parshavtopu.github.io/">
+<meta property="og:title" content="Parshav Topu: maps, water and cities">
+<meta property="og:description" content="Portfolio of Parshav Topu, planner and geospatial analyst. Flood maps, water dashboards, land cover and district plans.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://parshavtopu.github.io/">
+<meta property="og:image" content="https://parshavtopu.github.io/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#plan">Skip to projects</a>
+
+<header class="bar">
+  <a class="brand" href="#top">Parshav Topu</a>
+  <nav aria-label="Main">
+    <a href="#plan">Projects</a>
+    <a class="wide" href="#hotspots">Flood study</a>
+    <a class="wide" href="#route">Route so far</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero" aria-label="Introduction">
+  <canvas id="map" aria-hidden="true"></canvas>
+  <canvas id="probe" aria-hidden="true"></canvas>
+  <div class="intro">
+    <h1>Parshav<br>Topu</h1>
+    <p class="claim">I map where water and cities meet.</p>
+    <p>Planner and geospatial analyst, studying Hydro and Renewable Energy at IIT Roorkee.</p>
+    <p class="acts"><a class="btn light" href="#plan">See the projects</a> <a class="btn line" href="#contact">Get in touch</a></p>
+  </div>
+  <fieldset class="key">
+    <legend>Dehradun, map layers</legend>
+    <label><input type="checkbox" id="k-relief" checked><i class="s relief"></i>Relief</label>
+    <label><input type="checkbox" id="k-contours" checked><i class="s contour"></i>Contours</label>
+    <label><input type="checkbox" id="k-streams" checked><i class="s stream"></i>Streams</label>
+    <label><input type="checkbox" id="k-hot"><i class="s hotspot"></i>Flood hotspots</label>
+    <label><input type="checkbox" id="k-places"><i class="s place"></i>Reported waterlogging</label>
+  </fieldset>
+  <p class="read"><b id="r-m">640 m</b><span id="r-ll">30.3244° N, 78.0419° E</span><span id="r-hint">Move across the map. The bright line joins ground at the same height.</span></p>
+</section>
+
+<section class="plan" id="plan">
+  <div class="wrap">
+    <div class="top2">
+      <h2>Project layout plan</h2>
+      <p>Seven projects, zoned by subject. Pick a plot to go to it.</p>
+    </div>
+    <div class="planbox">
+      <svg id="lot" viewBox="0 0 1200 720" role="group" aria-label="Plan of seven project plots beside a river"></svg>
+      <ul class="zones">
+        <li><i style="--c:var(--water)"></i>Flood and water</li>
+        <li><i style="--c:var(--climate)"></i>Climate and coast</li>
+        <li><i style="--c:var(--land)"></i>Land cover</li>
+        <li><i style="--c:var(--civic)"></i>Governance</li>
+        <li><i style="--c:var(--visit)"></i>Tourism and streets</li>
+      </ul>
+      <ol class="lots" id="lots"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="study" id="hotspots">
+  <div class="wrap head">
+    <h2>Urban flood hotspots</h2>
+    <p class="lead">Can a model predict where Dehradun floods, or does it only look that way? This study asks how a flood map should be tested before anyone trusts it.</p>
+  </div>
+  <dl class="wrap paper">
+    <div><dt>Article in preparation</dt><dd>When high AUC misleads: testing radar-derived flood labels for urban flood susceptibility mapping in Dehradun, India</dd></div>
+    <div><dt>Guided by</dt><dd>Dr. Ruchir Patidar, Scientist, National Institute of Hydrology (NIH)</dd></div>
+    <div><dt>Status</dt><dd>Work in progress since July 2026. Results may change.</dd></div>
+  </dl>
+  <div class="stack wrap" id="stack">
+    <div class="stage" aria-hidden="true">
+      <div class="deck" id="deck">
+        <img src="img/l1_terrain.webp" alt="" width="900" height="1119">
+        <img src="img/l2_water.webp" alt="" width="900" height="1119">
+        <img src="img/l3_buildings.webp" alt="" width="900" height="1119">
+        <img src="img/l4_radar.webp" alt="" width="900" height="1119">
+        <img src="img/l5_risk.webp" alt="" width="900" height="1119">
+      </div>
+    </div>
+    <ol class="steps">
+      <li><h3>Start with the ground</h3><p>Elevation from SRTM gives slope, curvature and how water would gather. The city falls from the Himalayan foothills to a flat valley floor.</p></li>
+      <li><h3>Trace the water</h3><p>Streams are drawn from the terrain and set beside the mapped storm drains. The Bindal and the Rispana run south through the city.</p></li>
+      <li><h3>Add the city</h3><p>Dark cells are densely built. Built-up ground had the strongest effect on the XGBoost model, ahead of elevation and rainfall.</p></li>
+      <li><h3>Look after the rain</h3><p>Sentinel-1 radar sees through monsoon cloud. Darker spots were flagged after more of eight heavy rains between 2020 and 2025.</p></li>
+      <li><h3>Read the risk</h3><p>Radar flags and terrain combine into a five-level map. High-risk belts follow the two rivers and the low ground around Majra, Indira Nagar and Clement Town.</p></li>
+    </ol>
+  </div>
+
+  <div class="wrap near">
+    <figure><img src="img/build.webp" width="1300" height="1607" loading="lazy" alt="Flood risk by building in Dehradun, with close-ups of two riverside neighbourhoods"><button type="button" data-zoom="build" aria-label="Enlarge: Flood risk by building"></button></figure>
+    <div><h3>Down to the building</h3><p>Laid over building footprints, the map stops being abstract. The two close-ups show dense riverside blocks where most roofs fall in the highest class.</p><p>It is a guide to where to look first. When I checked the model maps against 32 reported waterlogging places, they did only slightly better than chance.</p></div>
+  </div>
+
+  <div class="wrap test">
+    <div>
+      <h3>Then I moved the test cells</h3>
+      <p>Flood cells sit in clusters. If test cells lie beside training cells, a model can score well by copying its neighbours. Change the test and watch the score.</p>
+      <div class="seg" role="radiogroup" aria-label="Test design" id="seg">
+        <label><input type="radio" name="t" value="0" checked>Random split</label>
+        <label><input type="radio" name="t" value="1">2 km blocks</label>
+        <label><input type="radio" name="t" value="2">Blocks + 500 m gap</label>
+      </div>
+      <div class="bars" aria-live="polite">
+        <p><span>Real layers</span><i id="b1"></i><b id="v1">0.998</b></p>
+        <p class="fake"><span>Made-up layers</span><i id="b2"></i><b id="v2">0.999</b></p>
+        <p class="ax"><span></span><em>0.5 is chance</em><em>1.0</em></p>
+      </div>
+      <p class="say" id="say"></p>
+    </div>
+    <figure>
+      <img id="timg" src="img/t_random.webp" alt="Map of training and test cells in Dehradun" width="600" height="760">
+      <figcaption><i style="--c:var(--water)"></i>Training cells <i style="--c:var(--hot)"></i>Test cells <i style="--c:#BDCAD6"></i>Left out. One of five folds is shown; scores are for all five.</figcaption>
+    </figure>
+  </div>
+  <dl class="wrap figs">
+    <div><dt>labelled cells</dt><dd>11,579</dd></div>
+    <div><dt>map layers harmonised</dt><dd>19</dd></div>
+    <div><dt>models compared</dt><dd>3</dd></div>
+    <div><dt>reported places checked</dt><dd>32</dd></div>
+  </dl>
+</section>
+
+<section class="dash" id="dashboard">
+  <div class="wrap">
+    <div class="top2">
+      <h2>Dehradun water planning</h2>
+      <div><p>A live dashboard for planners. It shows where water collects, who lives beside it and where rain could be stored.</p>
+      <p class="acts"><a class="btn light" href="https://parshavtopu.github.io/Dehradun-Dashboard/">Open the live dashboard</a></p></div>
+    </div>
+    <div class="views" role="radiogroup" aria-label="Dashboard view" id="views"></div>
+    <figure class="screen"><img id="vimg" src="img/d_water.webp" width="1800" height="1013" alt=""><figcaption id="vcap"></figcaption></figure>
+    <p class="note">Storm simulations are not calibrated. They compare storms and are not for setting design levels.</p>
+  </div>
+</section>
+
+<section class="more" aria-label="More projects" id="more"></section>
+
+<section class="route" id="route">
+  <div class="wrap">
+    <div class="top2"><h2>Route so far</h2><p class="lines"><i style="--c:var(--water)"></i>Study line <i style="--c:var(--civic)"></i>Work line</p></div>
+    <div class="cols">
+      <ol class="line" id="line"></ol>
+      <aside>
+        <img src="img/photo.webp" width="480" height="550" alt="Parshav Topu" loading="lazy">
+        <h3>Key to skills</h3>
+        <dl class="skills">
+          <div><dt><i class="s area"></i>GIS and remote sensing</dt><dd>ArcGIS Pro, QGIS, Google Earth Engine, QField, Sentinel-1 SAR</dd></div>
+          <div><dt><i class="s river"></i>Hydrology</dt><dd>HEC-RAS, HEC-HMS, GLOF modelling</dd></div>
+          <div><dt><i class="s dots"></i>Machine learning</dt><dd>Scikit-learn, XGBoost, CNNs, SHAP</dd></div>
+          <div><dt><i class="s road"></i>Programming</dt><dd>Python, R, MATLAB, C++, JavaScript</dd></div>
+        </dl>
+        <h3>Marks</h3>
+        <p>GATE 2025, All India Rank 745 in Architecture and Planning. JEE Main B.Planning, All India Rank 169. A prize-winning short film on universal accessibility.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="contact">
+  <canvas id="foot" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h2>Have a place that needs mapping?</h2>
+    <p class="mail"><a href="mailto:tparshav@gmail.com">tparshav@gmail.com</a> <button class="btn line" id="copy" type="button">Copy address</button></p>
+    <dl class="block">
+      <div><dt>Compiled by</dt><dd>Parshav Topu, Roorkee</dd></div>
+      <div><dt>Terrain</dt><dd>SRTM 1 arc-second</dd></div>
+      <div><dt>Radar</dt><dd>Copernicus Sentinel-1</dd></div>
+      <div><dt>Buildings</dt><dd>Google Open Buildings, Microsoft</dd></div>
+      <div><dt>Edition</dt><dd>December 2026</dd></div>
+    </dl>
+  </div>
+</footer>
+
+<dialog id="zoom"><button type="button" class="btn" id="zx">Close</button><div class="pan" tabindex="0"><img alt=""></div></dialog>
+<script src="js/site.js"></script>
+</body>
+</html>
