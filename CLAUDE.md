@@ -7,7 +7,8 @@ Live at https://parshavtopu.github.io/. GitHub Pages serves the `main` branch as
 
 ## Where things are
 - `index.html`: page structure, opening screen, flood study, dashboard, contact
-- `js/site.js`: one plain script in a block. In order: project data (`jobs`, `detail`), layout plan SVG, report tables and maps, career route, test-design switch, dashboard views, scroll layer stack, contour map
+- `js/site.js`: one plain script in a block. In order: project data (`jobs`, `detail`), layout plan SVG, report tables and maps, sea level slider, career route, test-design switch, dashboard views, scroll layer stack, contour map
+- `js/rain.js`: rain on the opening map. Works out one downhill neighbour per cell from the elevation, then moves the drops. Loaded before `site.js`
 - `css/site.css`: tokens at the top in `:root`. Breakpoints are 900px and 700px
 - `data/dem.png`: elevation. Height in metres = (red * 256 + green) / 2
 - `data/hero.json`, `data/hotbox.json`: city outline, streams and places, as 0 to 1 positions on the opening map
@@ -27,7 +28,7 @@ Live at https://parshavtopu.github.io/. GitHub Pages serves the `main` branch as
 - Movement should explain something: water flowing downhill, layers stacking, a route being drawn. Avoid fading in every block.
 - Everything must stop under `prefers-reduced-motion`, and the page must make sense without it. `calm` in `js/site.js` holds that setting.
 - Animate `transform` and `opacity`, or draw on a canvas. Pause canvas loops when off screen or when the tab is hidden.
-- `draw()` paints the opening map and `probe()` paints the moving contour on a second canvas. Put a new animated layer on its own canvas, so the contours are not redrawn every frame.
+- `draw()` paints the opening map and `probe()` paints the moving contour on a second canvas. Rain has its own canvas between them. Put a new animated layer on its own canvas, so the contours are not redrawn every frame.
 - Prefer no library. If one is needed, keep a pinned copy in the repository.
 
 ## Check before showing

@@ -33,6 +33,7 @@
 <main id="top">
 <section class="hero" aria-label="Introduction">
   <canvas id="map" aria-hidden="true"></canvas>
+  <canvas id="rain" aria-hidden="true"></canvas>
   <canvas id="probe" aria-hidden="true"></canvas>
   <div class="intro">
     <h1>Parshav<br>Topu</h1>
@@ -47,6 +48,7 @@
     <label><input type="checkbox" id="k-streams" checked><i class="s stream"></i>Streams</label>
     <label><input type="checkbox" id="k-hot"><i class="s hotspot"></i>Flood hotspots</label>
     <label><input type="checkbox" id="k-places"><i class="s place"></i>Reported waterlogging</label>
+    <button type="button" id="k-rain" disabled>Start the rain</button>
   </fieldset>
   <p class="read"><b id="r-m">640 m</b><span id="r-ll">30.3244° N, 78.0419° E</span><span id="r-hint">Move across the map. The bright line joins ground at the same height.</span></p>
 </section>
@@ -153,7 +155,7 @@
   <div class="wrap">
     <div class="top2"><h2>Route so far</h2><p class="lines"><i style="--c:var(--water)"></i>Study line <i style="--c:var(--civic)"></i>Work line</p></div>
     <div class="cols">
-      <ol class="line" id="line"></ol>
+      <div class="track"><ol class="line" id="line"></ol><i class="train" id="tr-s" style="--c:var(--water)" aria-hidden="true"></i><i class="train w" id="tr-w" style="--c:var(--civic)" aria-hidden="true"></i></div>
       <aside>
         <img src="img/photo.webp" width="480" height="550" alt="Parshav Topu" loading="lazy">
         <h3>Key to skills</h3>
@@ -187,6 +189,7 @@
 </footer>
 
 <dialog id="zoom"><button type="button" class="btn" id="zx">Close</button><div class="pan" tabindex="0"><img alt=""></div></dialog>
+<script src="js/rain.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>

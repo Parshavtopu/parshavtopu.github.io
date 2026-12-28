@@ -28,6 +28,10 @@ Buttons are 48px high: solid ink or outlined. Focus is a 3px `hot` outline. Laye
 
 ## Motion
 Contours draw once from low to high ground. Layers follow the scroll. All of it stops with "reduce motion".
+- **Rain:** off until the visitor presses the button. Drops take the downhill path from the elevation data, and a line gets wider as more drops share it. With "reduce motion" the button shows a still picture of the same paths.
+- **Layout plan:** builds up once, in about 4 seconds: river, roads, zones, buildings. It finishes at once if someone tabs into it.
+- **Route:** both lines are drawn by the scroll, over a pale track that is always visible.
+- **Sea level:** the slider stops only at the four heights in the report. Figures change at once and never count through values that are not in the report. One dot is one million people.
 
 ## Report bands
 After a project with a report: white band, one finding as heading, one table, one bar chart in the project's colour, then its maps. Covers are shown whole on a tint of the project colour.

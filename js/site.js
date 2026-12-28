@@ -24,15 +24,25 @@ const detail = {
 
 /* land-use plan: plots, roads, a river with its green buffer, building footprints */
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-const prints = (x0, y0, x1, y1, col, o) => { let s = ''; for (let y = y0; y < y1; y += 24) for (let x = x0; x < x1; x += 28) if (rnd() > .3) s += `<rect x="${x + rnd() * 5 | 0}" y="${y + rnd() * 4 | 0}" width="${10 + rnd() * 13 | 0}" height="${9 + rnd() * 10 | 0}"/>`; return `<g fill="${col}" opacity="${o}">${s}</g>`; };
+const prints = (x0, y0, x1, y1, col, o) => { let s = ''; for (let y = y0; y < y1; y += 24) for (let x = x0; x < x1; x += 28) if (rnd() > .3) s += `<rect x="${x + rnd() * 5 | 0}" y="${y + rnd() * 4 | 0}" width="${10 + rnd() * 13 | 0}" height="${9 + rnd() * 10 | 0}"/>`; return `<g class="pr" fill="${col}" opacity="${o}">${s}</g>`; };
 const river = 'M770,-20 C720,130 640,250 606,350 C570,460 480,560 424,740';
-$('lot').innerHTML = `<path d="${river}" fill="none" stroke="#CFE3C4" stroke-width="112"/><path d="${river}" fill="none" stroke="#7DB9EA" stroke-width="40"/>
+const open = '922,470 1160,460 1160,680 892,680';
+$('lot').innerHTML = `<g class="site" aria-hidden="true"><rect class="land" width="1200" height="720"/>${[...jobs.map(j => j.p), open].map(p => `<polygon class="road" points="${p}" pathLength="1"/>`).join('')}</g><path class="flow" pathLength="1" d="${river}" fill="none" stroke="#CFE3C4" stroke-width="112"/><path class="flow" pathLength="1" d="${river}" fill="none" stroke="#7DB9EA" stroke-width="40"/>
 <text class="buf" fill="#0A3566" font-size="20"><textPath href="#rv" startOffset="47%">50 m river buffer</textPath></text><path id="rv" d="M798,-20 C748,130 668,255 634,355 C600,462 510,564 454,740" fill="none"/>` +
   jobs.map(j => { const q = j.p.split(' ').map(a => a.split(',').map(Number)), xs = q.map(a => a[0]), ys = q.map(a => a[1]);
-    return `<a href="#${j.id}" data-id="${j.id}" aria-label="${j.t}"><clipPath id="c${j.n}"><polygon points="${j.p}"/></clipPath><polygon class="p" points="${j.p}" fill="var(--${j.c})"/><g clip-path="url(#c${j.n})" pointer-events="none">${prints(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), j.fg, .13)}</g>
+    return `<a href="#${j.id}" data-id="${j.id}" style="--d:${(1.3 + j.n * .16).toFixed(2)}s" aria-label="${j.t}"><clipPath id="c${j.n}"><polygon points="${j.p}"/></clipPath><polygon class="p" points="${j.p}" fill="var(--${j.c})"/><g clip-path="url(#c${j.n})" pointer-events="none">${prints(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), j.fg, .13)}</g>
 <text class="no" x="${j.at[0]}" y="${j.at[1]}" fill="${j.fg}" font-size="${j.n === 7 ? 40 : 54}" font-weight="700">${j.n}</text>${j.s.map((l, i) => `<text class="nm" x="${j.at[0] + (j.n === 7 ? 42 : 0)}" y="${j.at[1] + (j.n === 7 ? 0 : 44 + i * 36)}" fill="${j.fg}" font-size="30" font-weight="700">${l}</text>`).join('')}</a>`; }).join('') +
-  `<a href="#contact" aria-label="Open plot: get in touch"><polygon class="p" points="922,470 1160,460 1160,680 892,680" fill="#fff" stroke="#4A586B" stroke-width="3" stroke-dasharray="12 9"/><text class="nm" x="942" y="562" font-size="30" font-weight="700" fill="#101B2B">Open plot</text><text class="nm" x="942" y="598" font-size="23" fill="#101B2B">Your project here</text></a>
+  `<a href="#contact" style="--d:2.6s" aria-label="Open plot: get in touch"><polygon class="p" points="${open}" fill="#fff" stroke="#4A586B" stroke-width="3" stroke-dasharray="12 9"/><text class="nm" x="942" y="562" font-size="30" font-weight="700" fill="#101B2B">Open plot</text><text class="nm" x="942" y="598" font-size="23" fill="#101B2B">Your project here</text></a>
 <g transform="translate(1122,604)" fill="#101B2B"><path d="M0,-34 L13,24 L0,14 L-13,24Z"/><text x="-7" y="52" font-size="24" font-weight="700">N</text></g>`;
+/* the plan builds up once: river, roads, zones, then buildings */
+const lot = $('lot');
+if (!calm && lot.getBoundingClientRect().top > innerHeight * .8) {
+  lot.querySelectorAll('.pr').forEach(g => [...g.children].forEach((b, i, a) => b.style.setProperty('--k', (i / a.length * .7).toFixed(2) + 's')));
+  lot.classList.add('bare'); let done = 0;
+  const finish = () => { clearTimeout(done); lot.classList.remove('bare', 'build'); seen.disconnect(); };
+  const seen = new IntersectionObserver(e => { if (!e[0].isIntersecting) return; seen.disconnect(); lot.classList.add('build'); done = setTimeout(finish, 4600); }, { threshold: .3 });
+  seen.observe(lot); lot.addEventListener('focusin', finish, { once: true }); addEventListener('beforeprint', finish, { once: true });
+}
 $('lots').innerHTML = jobs.map(j => `<li><a href="#${j.id}" style="--c:var(--${j.c});--t:${j.fg}"><b>${j.n}</b>${j.t}</a></li>`).join('');
 
 $('more').innerHTML = jobs.filter(j => detail[j.id]).map((j, n) => { const d = detail[j.id];
@@ -44,7 +54,11 @@ $('more').innerHTML = jobs.filter(j => detail[j.id]).map((j, n) => { const d = d
 const pics = a => `<div class="maps3">${a.map(m => `<figure><div><img src="img/${m[0]}.webp" alt="${m[1]}" loading="lazy" width="${m[2]}" height="${m[3]}"><button type="button" data-zoom="${m[0]}" aria-label="Enlarge: ${m[1]}"></button></div><figcaption>${m[4]}</figcaption></figure>`).join('')}</div>`;
 const table = (cap, head, rows) => `<table><caption>${cap}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
 const hbars = (cap, rows, max, col) => `<div class="hb" role="list" aria-label="${cap}"><h4>${cap}</h4>${rows.map(r => `<p role="listitem"><span>${r[0]}</span><i style="--c:${col};width:${(r[1] / max * 100).toFixed(1)}%"></i><b>${r[2] ?? r[1]}</b></p>`).join('')}</div>`;
-$('x-arctic').innerHTML = `<div class="wrap"><h3>Who lives below the new waterline</h3><p class="lead">Each column is a what-if height for the sea, not a forecast with a date.</p><div class="two"><div>
+$('x-arctic').innerHTML = `<div class="wrap"><h3>Who lives below the new waterline</h3><p class="lead">Each height is a what-if for the sea, not a forecast with a date.</p>
+<div class="sea"><div class="staff" aria-hidden="true"><div class="tube"><i id="tide"></i></div>${[0, 25, 50, 75].map(m => `<span class="m" style="--m:${m}">${m} m</span>`).join('')}${[[2.4, 'Highest point in the Maldives'], [7.5, 'All of Greenland’s ice melted'], [75, 'All the ice on Earth melted']].map(m => `<span class="mark" style="--m:${m[0]}">${m[1]}</span>`).join('')}</div>
+<div class="rise"><label for="lvl">Raise the sea</label><output id="lvo" for="lvl"></output><input type="range" id="lvl" min="0" max="3" step="1" value="0"><p class="ticks" aria-hidden="true"><span>2 m</span><span>7.5 m</span><span>15 m</span><span>75 m</span></p>
+<div class="crowd" id="crowd"></div><p class="small">Each dot is one million people, 2023. Blue: living below the chosen sea level. Grey: living below 75 m, or 7.5 m for the Maldives.</p></div></div>
+<div class="two"><div>
 ${table('People living below each sea level, 2023, in millions', ['Country', '2 m', '7.5 m', '15 m', '75 m'], [['India', '5.6', '93.9', '137.8', '433.0'], ['Bangladesh', '4.7', '85.2', '130.5', '170.7'], ['Sri Lanka', '0.6', '4.9', '7.1', '12.9'], ['Maldives', '0.01', '0.5', 'n/a', 'n/a']])}
 <p class="small">The highest point in the Maldives is about 2.4 m, so the larger rises cover the whole country. 7.5 m stands for the whole Greenland ice sheet melting, and 75 m for all the ice on Earth.</p></div>
 ${hbars('What counts towards coastal risk, % of the score', [['Transport links', 19], ['Sea level rise', 15], ['Population', 13], ['Mangroves', 12], ['Storms and surge', 10], ['Hospitals', 8], ['Land use', 8], ['Slope and shoreline', 8], ['Rivers and floods', 7]], 19, 'var(--climate)')}</div>
@@ -54,6 +68,16 @@ ${table('The two destinations compared', ['', 'Agartala', 'Unakoti'], [['Visitor
 ${hbars('Tourists in Tripura, by year', [['2017–18', 483488, '4.83 lakh'], ['2018–19', 529815, '5.30 lakh'], ['2019–20', 586135, '5.86 lakh'], ['2020–21', 74345, '0.74 lakh'], ['2021–22', 196856, '1.97 lakh'], ['2022–23', 284836, '2.85 lakh']], 586135, '#D9A900')}</div>
 <div class="pair">${pics([['m_agartala', 'Study area map of Agartala', 2000, 1414, 'Agartala study area. White line: the area chosen for the master plan.'], ['m_unakoti', 'Study area map of Unakoti', 2000, 1414, 'Unakoti study area, drawn the same way.']])}</div>
 <p class="small">Visitor numbers: Tripura Tourism Development Corporation. Maps: IPE Global.</p></div>`;
+
+/* ---------- sea level slider ---------- */
+const seas = [2, 7.5, 15, 75], folk = [['India', 5.6, 93.9, 137.8, 433.0], ['Bangladesh', 4.7, 85.2, 130.5, 170.7], ['Sri Lanka', .6, 4.9, 7.1, 12.9], ['Maldives', .01, .5, null, null]];
+const dots = n => { const c = Math.floor(n / 10), x = v => `calc(var(--u)*${v})`; return `polygon(0 0,${x(c + 1)} 0,${x(c + 1)} ${x(n - c * 10)},${x(c)} ${x(n - c * 10)},${x(c)} 100%,0 100%)`; };
+$('crowd').innerHTML = folk.map((f, i) => `<div><b>${f[0]}</b><span id="f${i}"></span><div class="ppl" aria-hidden="true"><i style="clip-path:${dots(f[4] ?? f[2])}"></i><i class="in" id="d${i}"></i></div></div>`).join('');
+const setSea = i => {
+  $('tide').style.transform = `translateY(${(100 - seas[i] / 75 * 100).toFixed(2)}%)`; $('lvo').textContent = seas[i] + ' m'; $('lvl').setAttribute('aria-valuetext', seas[i] + ' metres');
+  folk.forEach((f, n) => { const v = f[i + 1]; $('f' + n).textContent = v === null ? 'whole country covered' : (v < .1 ? v : v.toFixed(1)) + ' million'; $('d' + n).style.clipPath = dots(v ?? f[2]); });
+};
+$('lvl').addEventListener('input', e => setSea(+e.target.value)); setSea(+$('lvl').value);
 
 const zoom = $('zoom');
 document.addEventListener('click', e => { const b = e.target.closest('[data-zoom]'); if (!b) return; const im = zoom.querySelector('img'); im.src = `img/${b.dataset.zoom}.webp`; im.alt = b.getAttribute('aria-label').replace('Enlarge: ', ''); zoom.showModal(); });
@@ -69,6 +93,20 @@ $('line').innerHTML = [
   ['w endw', 'June – August 2022', 'Intern, Town and Country Planning, Haryana', 'Compared state building bylaws with the National Building Code.'],
   ['e nw', '2020 – 2024', 'Bachelor of Planning', 'School of Planning and Architecture, New Delhi']
 ].map(r => `<li class="${r[0]}"><i style="--c:var(--${r[0][0] === 'e' ? 'water' : 'civic'})"></i><time>${r[1]}</time><h3>${r[2]}</h3><p>${r[3]}</p></li>`).join('');
+
+/* the two lines are drawn as the page scrolls, with a train at the end of each */
+const track = $('line').parentNode, stops = [...$('line').children];
+function ride() {
+  const top = $('line').getBoundingClientRect().top, tip = innerHeight * .68 - top, cut = (v, h) => Math.max(0, Math.min(1, v / h)).toFixed(3);
+  let study = 0, work = 0;
+  stops.forEach((s, i) => {
+    const a = s.offsetTop, h = s.offsetHeight, skip = i ? 0 : 14, last = i === stops.length - 1, end = s.classList.contains('endw');
+    s.style.setProperty('--fs', cut(tip - a - skip, last ? 16 : h - skip)); s.style.setProperty('--fw', cut(tip - a - skip, end ? 16 : h - skip));
+    s.classList.toggle('past', tip >= a + 16); if (last) study = a + 16; if (end) work = a + 16;
+  });
+  [['tr-s', study], ['tr-w', work]].forEach(([id, far]) => $(id).style.transform = `translateY(${Math.max(16, Math.min(far, tip))}px)`);
+}
+if (!calm) { track.classList.add('ride'); addEventListener('scroll', ride, { passive: true }); new ResizeObserver(ride).observe($('line')); ride(); }
 
 /* ---------- test design ---------- */
 const T = [
@@ -127,11 +165,12 @@ Promise.all([load(base + 'data/dem.png'), load(base + 'img/hot.webp'), fetch(bas
   } rx.putImageData(id, 0, 0);
   const poly = r => { const p = new Path2D(); r.forEach(g => g.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0] * w, q[1] * H))); return p; };
   const city = poly(J.city), streams = poly(J.streams), cxm = (hb[0] + hb[2]) / 2 * w, cym = (hb[1] + hb[3]) / 2 * H, chm = (hb[3] - hb[1]) * H;
+  const rain = makeRain({ z, w, H, streams, canvas: $('rain'), hero, calm, view: () => ({ vw, vh, dpr, S, ox, oy }) });
   const M = $('map'), Q = $('probe'), m = M.getContext('2d'), q = Q.getContext('2d'); let vw, vh, dpr, S, ox, oy, shown = calm ? levels.length : 0, cur = null;
   function size() {
     vw = hero.clientWidth; vh = hero.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); for (const k of [M, Q]) { k.width = vw * dpr; k.height = vh * dpr; }
     const phone = vw <= 900, X = vw * (phone ? .5 : .655), Y = vh * (phone ? .665 : .475);
-    S = Math.max(vh * (phone ? .42 : .8) / chm, X / cxm, (vw - X) / (w - cxm), Y / cym, (vh - Y) / (H - cym)); ox = X - cxm * S; oy = Y - cym * S; draw(); probe();
+    S = Math.max(vh * (phone ? .42 : .8) / chm, X / cxm, (vw - X) / (w - cxm), Y / cym, (vh - Y) / (H - cym)); ox = X - cxm * S; oy = Y - cym * S; draw(); probe(); rain.resize();
   }
   const T0 = k => k.setTransform(dpr * S, 0, 0, dpr * S, dpr * ox, dpr * oy), T1 = k => k.setTransform(dpr, 0, 0, dpr, 0, 0), on = k => $('k-' + k).checked;
   function lines(k, list) { list.forEach(([e, p]) => { const major = e % 100 === 0; k.lineWidth = (major ? 1.3 : .7) / S; k.strokeStyle = `rgba(255,255,255,${major ? .62 : .34})`; k.stroke(p); }); }
@@ -161,6 +200,11 @@ Promise.all([load(base + 'data/dem.png'), load(base + 'img/hot.webp'), fetch(bas
   let wait = 0; const move = e => { const r = Q.getBoundingClientRect(); cur = [(e.clientX - r.left - ox) / S, (e.clientY - r.top - oy) / S]; if (!wait) wait = requestAnimationFrame(() => { wait = 0; probe(); }); };
   Q.addEventListener('pointermove', move); Q.addEventListener('pointerdown', move);
   document.querySelector('.key').addEventListener('change', draw);
+  /* rain button, and a click on the map to pour water */
+  const rb = $('k-rain'), names = calm ? ['Show where rain gathers', 'Hide rain paths'] : ['Start the rain', 'Stop the rain'], hint = $('r-hint'), said = hint.textContent; let wetOn = false;
+  rb.textContent = names[0]; rb.disabled = false;
+  rb.onclick = () => { wetOn = !wetOn; rb.textContent = names[+wetOn]; hint.textContent = !wetOn ? said : calm ? 'Lines show where water would gather, from the shape of the land.' : 'Drops follow the shape of the land. Click the map to pour water.'; rain.set(wetOn); };
+  Q.addEventListener('click', e => { const r = Q.getBoundingClientRect(); rain.pour((e.clientX - r.left - ox) / S, (e.clientY - r.top - oy) / S); });
   size(); addEventListener('resize', () => { if (hero.clientWidth !== vw || Math.abs(hero.clientHeight - vh) > 90) size(); foot(); });
   document.fonts?.ready.then(draw);
   if (!calm) { const t0 = performance.now(); (function grow(t) { const n = Math.min(levels.length, Math.max(1, Math.round((t - t0) / 1700 * levels.length))); if (n !== shown) { shown = n; draw(); } if (n < levels.length) requestAnimationFrame(grow); })(t0); }

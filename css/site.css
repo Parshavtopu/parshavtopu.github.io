@@ -162,3 +162,43 @@ thead th{font-size:15px;color:var(--soft);border-bottom:2px solid var(--ink)}th,
 .line p a{text-underline-offset:3px}
 @media(max-width:900px){.paper,.two{grid-template-columns:minmax(0,1fr)}.paper{gap:20px}.extra{padding:56px 0}.job:nth-child(n) .cover{aspect-ratio:auto;height:520px}.job .cover img{padding:24px}}
 @media(max-width:700px){.maps3{gap:12px}.pair .maps3{grid-template-columns:minmax(0,1fr)}td{font-size:20px}.hb p{grid-template-columns:104px minmax(0,1fr) 66px;gap:8px;font-size:15px}thead th{font-size:14px}}
+
+/* rain on the opening map */
+#rain{pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 28%,#000 46%);mask-image:linear-gradient(90deg,transparent 28%,#000 46%)}
+#k-rain{clear:both;display:block;width:100%;min-height:44px;margin:8px 0 4px;border:0;background:var(--water);color:#fff;font:700 16px Lato,sans-serif;cursor:pointer;transition:background .15s}#k-rain:hover{background:var(--deep)}
+@media(max-width:900px){#rain{-webkit-mask-image:linear-gradient(transparent 44%,#000 54%);mask-image:linear-gradient(transparent 44%,#000 54%)}#k-rain{width:auto;white-space:nowrap;padding:0 16px;margin:0;flex:1}}
+
+/* the plan builds up: river 0 to .9s, roads to 1.4s, zones and buildings after that (--d per plot, --k per building) */
+.site{visibility:hidden}.bare .site{visibility:visible}
+.land{fill:#DDE7D3}.road{fill:none;stroke:var(--street);stroke-width:64}
+#lot.bare .flow,#lot.bare .road{stroke-dasharray:1;stroke-dashoffset:1}
+#lot.bare:not(.build) .p{fill:#DDE7D3;stroke-opacity:0}#lot.bare text,#lot.bare>g:last-child{opacity:0}#lot.bare .pr rect{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%}
+#lot.build .flow{stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-in-out}
+#lot.build .road{stroke-dashoffset:0;transition:stroke-dashoffset 1s ease-in-out .5s}
+#lot.build .land{opacity:0;transition:opacity .4s 1.4s}
+#lot.build .p{stroke-opacity:1;transition:fill .5s var(--d),stroke-opacity .4s var(--d)}
+#lot.build text,#lot.build>g:last-child{opacity:1;transition:opacity .4s calc(var(--d,1.2s) + .3s)}
+#lot.build .pr rect{transform:none;transition:transform .35s cubic-bezier(.2,.8,.3,1) calc(var(--d) + .25s + var(--k,0s))}
+
+/* sea level slider */
+.sea{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px 72px;margin:36px 0 64px;align-items:start}
+.staff{position:relative;height:520px;margin:10px 0}.tube{position:absolute;inset:0 auto 0 52px;width:72px;overflow:hidden;background:linear-gradient(var(--soft) 0 0) 0 0/100% 2px no-repeat,repeating-linear-gradient(0deg,var(--soft) 0 1px,transparent 1px calc(100%/15)) 0 0/14px 100% no-repeat,#EEF1F5}
+.tube i{position:absolute;inset:0;background:rgba(5,99,193,.86);transform:translateY(100%);transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
+.staff span{position:absolute;bottom:calc(var(--m)/75*100%);transform:translateY(50%);font-size:15px;line-height:1.2}.staff .m{left:0;width:44px;text-align:right;font:400 16px/1 var(--head);color:var(--soft)}
+.staff .mark{left:52px;padding-left:92px;right:0}.staff .mark:before{content:"";position:absolute;left:0;width:84px;top:50%;border-top:2px dashed var(--ink)}
+.rise label{font:700 26px/1.1 var(--head);display:block}.rise output{display:block;font:700 clamp(52px,6vw,84px)/1.1 var(--head);color:var(--water);margin:4px 0 8px}
+.rise input{display:block;width:100%;height:44px;margin:0;accent-color:var(--water);cursor:pointer}
+.ticks{display:flex;justify-content:space-between;max-width:none;font:400 18px var(--head);margin:0 0 24px}
+.crowd{display:grid;grid-template-columns:minmax(0,19fr) minmax(0,12fr) minmax(0,13fr);gap:20px 0;container-type:inline-size}.crowd div:first-child{grid-column:1/-1}.crowd b,.crowd span{display:block}.rise input:focus-visible{outline-offset:-3px}.crowd b{font:700 20px var(--head);margin-right:12px}.crowd span{font:400 20px var(--head)}
+.ppl{--u:calc(100cqw/44);position:relative;height:calc(var(--u)*10);margin-top:6px}.ppl i{position:absolute;inset:0;background:radial-gradient(circle,#C3CCD7 38%,transparent 42%) 0 0/var(--u) var(--u)}
+.ppl .in{background-image:radial-gradient(circle,var(--water) 38%,transparent 42%);transition:clip-path .9s cubic-bezier(.3,.7,.2,1)}
+@media(max-width:900px){.sea{grid-template-columns:minmax(0,1fr)}.staff{height:320px;order:2}}
+
+/* route drawn on scroll: pale track on the list item, coloured line on top, a train at each end */
+.track{position:relative}.train{display:none}
+.ride .train{display:block;position:absolute;z-index:2;left:12px;top:-15px;width:20px;height:30px;background:linear-gradient(#fff 0 0) 50% 5px/10px 6px no-repeat,linear-gradient(#fff 0 0) 50% 19px/10px 6px no-repeat,var(--ink);border:2px solid #fff}.ride .train.w{left:48px}
+.ride .line li{--x1:18px;--x2:54px;--t:0px;--h1:100%;--h2:100%;background:linear-gradient(#CFE0F3 0 0) var(--x1) var(--t)/8px var(--h1) no-repeat,linear-gradient(#F0D3CE 0 0) var(--x2) var(--t)/8px var(--h2) no-repeat}
+.ride .line li:first-child{--t:14px}.ride .line li:last-child{--h1:16px}.ride .line li.endw{--h2:16px}.ride .line li.nw{--h2:0px}
+.ride .line li:before{transform:scaleY(var(--fs,0));transform-origin:top}.ride .line li:after{transform:scaleY(var(--fw,0));transform-origin:top}
+.ride .line i{transform:scale(.62);transition:transform .3s}.ride .line .past i{transform:none}
+@media(max-width:700px){.ride .train{left:2px}.ride .train.w{left:34px}.ride .line li{--x1:8px;--x2:40px}}
