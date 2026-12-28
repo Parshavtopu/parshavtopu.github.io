@@ -171,11 +171,12 @@ Promise.all([load(base + 'data/dem.png'), load(base + 'img/hot.webp'), fetch(bas
   }
   const levels = []; for (let e = 360; e <= 2700; e += e < 1000 ? 20 : 100) levels.push([e, trace(e)]);
   /* relief shading */
-  const rc = new OffscreenCanvas(w, H), rx = rc.getContext('2d'), id = rx.createImageData(w, H);
+  const rc = new OffscreenCanvas(w, H), rx = rc.getContext('2d'), id = rx.createImageData(w, H), gc = new OffscreenCanvas(w, H), gx2 = gc.getContext('2d'), ig = gx2.createImageData(w, H); // blue inside the city, charcoal around it
   for (let j = 0; j < H; j++) for (let i = 0; i < w; i++) {
     const o = j * w + i, gx = z[Math.min(o + 1, o - i + w - 1)] - z[Math.max(o - 1, o - i)], gy = z[Math.min(j + 1, H - 1) * w + i] - z[Math.max(j - 1, 0) * w + i];
     const s = Math.max(0, Math.min(1, .46 + (gx + gy) * .0052)), q = o * 4; id.data[q] = 5 + 78 * s; id.data[q + 1] = 34 + 122 * s; id.data[q + 2] = 78 + 142 * s; id.data[q + 3] = 255;
-  } rx.putImageData(id, 0, 0);
+    const v = 12 + 150 * s * s; ig.data[q] = v; ig.data[q + 1] = v * 1.01; ig.data[q + 2] = v * 1.04; ig.data[q + 3] = 255;
+  } rx.putImageData(id, 0, 0); gx2.putImageData(ig, 0, 0);
   const poly = r => { const p = new Path2D(); r.forEach(g => g.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0] * w, q[1] * H))); return p; };
   const city = poly(J.city), streams = poly(J.streams), cxm = (hb[0] + hb[2]) / 2 * w, cym = (hb[1] + hb[3]) / 2 * H, chm = (hb[3] - hb[1]) * H;
   const rain = makeRain({ z, w, H, streams, canvas: $('rain'), hero, calm, view: () => ({ vw, vh, dpr, S, ox, oy }) });
@@ -188,10 +189,11 @@ Promise.all([load(base + 'data/dem.png'), load(base + 'img/hot.webp'), fetch(bas
     S = Math.max(phone ? vh * .42 / chm : Math.min(vh * .8 / chm, (pl - intro.offsetLeft - intro.offsetWidth + 60) / ((hb[2] - hb[0]) * w)), X / cxm, (vw - X) / (w - cxm), Y / cym, (vh - Y) / (H - cym)); ox = X - cxm * S; oy = Y - cym * S; draw(); probe(); rain.resize();
   }
   const T0 = k => k.setTransform(dpr * S, 0, 0, dpr * S, dpr * ox, dpr * oy), T1 = k => k.setTransform(dpr, 0, 0, dpr, 0, 0), on = k => $('k-' + k).checked;
-  function lines(k, list) { list.forEach(([e, p]) => { const major = e % 100 === 0; k.lineWidth = (major ? 1.3 : .7) / S; k.strokeStyle = `rgba(255,255,255,${major ? .62 : .34})`; k.stroke(p); }); }
+  function lines(k, list) { list.forEach(([e, p]) => { const major = e % 100 === 0; k.lineWidth = (major ? 1.3 : .7) / S; k.strokeStyle = `rgba(255,255,255,${major ? .42 : .2})`; k.stroke(p); }); }
   function draw() {
-    T1(m); m.fillStyle = '#0A3566'; m.fillRect(0, 0, vw, vh); T0(m); m.imageSmoothingQuality = 'high';
-    if (on('relief')) { m.drawImage(rc, 0, 0); m.save(); const out = new Path2D(); out.rect(0, 0, w, H); out.addPath(city); m.fillStyle = 'rgba(8,38,80,.5)'; m.fill(out, 'evenodd'); m.restore(); }
+    T1(m); m.fillStyle = '#0E1012'; m.fillRect(0, 0, vw, vh); T0(m); m.imageSmoothingQuality = 'high';
+    if (on('relief')) m.drawImage(gc, 0, 0);
+    m.save(); m.clip(city); if (on('relief')) m.drawImage(rc, 0, 0); else { m.fillStyle = '#0A3566'; m.fillRect(0, 0, w, H); } m.restore();
     if (on('contours')) lines(m, levels.slice(0, shown));
     m.lineJoin = 'round';
     if (on('streams')) { m.save(); m.clip(city); m.lineWidth = 2.2 / S; m.strokeStyle = '#7fd4ff'; m.stroke(streams); m.restore(); }
@@ -199,14 +201,14 @@ Promise.all([load(base + 'data/dem.png'), load(base + 'img/hot.webp'), fetch(bas
     m.lineWidth = 2.6 / S; m.strokeStyle = '#fff'; m.stroke(city);
     if (on('places')) for (const p of J.places) { m.beginPath(); m.arc(p[0] * w, p[1] * H, 5 / S, 0, 7); m.fillStyle = '#F6D64A'; m.fill(); m.lineWidth = 1.5 / S; m.strokeStyle = '#101B2B'; m.stroke(); }
     T1(m); const phone = vw <= 900, g = phone ? m.createLinearGradient(0, 60, 0, vh * .5) : m.createLinearGradient(0, 0, vw * .5, 0);
-    g.addColorStop(0, 'rgba(8,38,80,.94)'); g.addColorStop(phone ? .72 : .5, 'rgba(8,38,80,.8)'); g.addColorStop(1, 'rgba(8,38,80,0)'); m.fillStyle = g; m.fillRect(0, 0, vw, phone ? vh * .5 : vh);
+    g.addColorStop(0, 'rgba(12,13,15,.94)'); g.addColorStop(phone ? .72 : .5, 'rgba(12,13,15,.8)'); g.addColorStop(1, 'rgba(12,13,15,0)'); m.fillStyle = g; m.fillRect(0, 0, vw, phone ? vh * .5 : vh);
     if (!phone) { /* graticule ticks */ m.fillStyle = m.strokeStyle = '#fff'; m.font = '400 14px Antonio'; m.lineWidth = 1; for (let lo = 77.8; lo < 78.34; lo += .05) { const x = ox + (lo * Math.PI / 180 * R - a) / (c - a) * w * S; if (x < vw * .46 || x > pl - 60) continue; m.fillRect(x, 60, 1, 10); m.fillText(lo.toFixed(2) + '° E', x + 5, 76); }
       for (let la = 30.2; la < 30.5; la += .05) { const y = oy + (d - R * Math.asinh(Math.tan(la * Math.PI / 180))) / (d - b) * H * S; T0(m); const taken = [64, 36, 8].some(e => m.isPointInPath(city, (pl - e) * dpr, y * dpr)); T1(m); if (y < 90 || y > vh - 20 || taken) continue; m.fillRect(pl - 10, y, 10, 1); m.fillText(la.toFixed(2) + '° N', pl - 64, y + 5); } }
   }
   function probe() {
     if (!cur) { const x = (78.0419 * Math.PI / 180 * R - a) / (c - a) * w, y = (d - R * Math.asinh(Math.tan(30.3244 * Math.PI / 180))) / (d - b) * H; cur = [x, y]; }
     const [x, y] = cur, e = at(x, y); T1(q); q.clearRect(0, 0, vw, vh);
-    T0(q); q.lineWidth = 2.4 / S; q.strokeStyle = '#FF8A6B'; q.lineCap = 'round'; q.stroke(trace(e + .013)); T1(q);
+    T0(q); q.lineWidth = 2.4 / S; q.strokeStyle = '#FF9A4D'; q.lineCap = 'round'; q.stroke(trace(e + .013)); T1(q);
     if (vw <= 900) q.clearRect(0, 0, vw, vh * .38); else { q.globalCompositeOperation = 'destination-out'; const g = q.createLinearGradient(vw * .28, 0, vw * .46, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); q.fillStyle = g; q.fillRect(0, 0, vw * .46, vh); q.globalCompositeOperation = 'source-over'; }
     const X = ox + x * S, Y = oy + y * S; q.strokeStyle = '#fff'; q.lineWidth = 2; q.beginPath(); q.arc(X, Y, 9, 0, 7); q.moveTo(X - 18, Y); q.lineTo(X - 5, Y); q.moveTo(X + 5, Y); q.lineTo(X + 18, Y); q.moveTo(X, Y - 18); q.lineTo(X, Y - 5); q.moveTo(X, Y + 5); q.lineTo(X, Y + 18); q.stroke();
     const lo = (a + x / w * (c - a)) / R * 180 / Math.PI, la = Math.atan(Math.sinh((d - y / H * (d - b)) / R)) * 180 / Math.PI;
@@ -218,10 +220,12 @@ Promise.all([load(base + 'data/dem.png'), load(base + 'img/hot.webp'), fetch(bas
     const x0 = (vw * .36 - ox) / S, x1 = (pl - ox) / S, top = 16, low = ch - 16, h = []; for (let i = 0; i <= cw; i++) h.push(at(x0 + (x1 - x0) * i / cw, y));
     const p = Math.max(5, Math.min(cw - 5, (x - x0) / (x1 - x0) * cw)); h[Math.round(p)] = e;
     const a = Math.min(...h, e), b = Math.max(...h, e), Y = v => low - (v - a) / Math.max(b - a, 60) * (low - top - 6);
-    ct.setTransform(dpr, 0, 0, dpr, 0, 0); ct.clearRect(0, 0, cw, ch); ct.lineWidth = 1; ct.strokeStyle = '#DDE3EA'; ct.beginPath(); for (const g of [top, (top + low) / 2, low]) { ct.moveTo(0, Math.round(g) + .5); ct.lineTo(cw, Math.round(g) + .5); } ct.stroke();
-    ct.beginPath(); h.forEach((v, i) => ct.lineTo(i, Y(v))); ct.strokeStyle = '#151C28'; ct.lineWidth = 1.6; ct.lineJoin = 'round'; ct.stroke(); ct.lineTo(cw, low); ct.lineTo(0, low); ct.fillStyle = 'rgba(5,99,193,.12)'; ct.fill();
-    ct.font = '400 12px Outfit'; ct.fillStyle = '#4A586B'; ct.fillText(`${Math.round(b)} m highest`, 0, 11); ct.fillText(`${Math.round(a)} m lowest`, 0, ch - 2);
-    ct.strokeStyle = '#C2410C'; ct.lineWidth = 1; ct.beginPath(); ct.moveTo(p, top); ct.lineTo(p, low); ct.stroke(); ct.beginPath(); ct.arc(p, Y(e), 5, 0, 7); ct.fillStyle = '#C2410C'; ct.fill(); ct.lineWidth = 2; ct.strokeStyle = '#fff'; ct.stroke();
+    ct.setTransform(dpr, 0, 0, dpr, 0, 0); ct.clearRect(0, 0, cw, ch); ct.lineWidth = 1; ct.strokeStyle = 'rgba(255,255,255,.12)'; ct.beginPath(); for (const g of [top, (top + low) / 2, low]) { ct.moveTo(0, Math.round(g) + .5); ct.lineTo(cw, Math.round(g) + .5); } ct.stroke();
+    ct.beginPath(); h.forEach((v, i) => ct.lineTo(i, Y(v))); ct.strokeStyle = '#F1F2F3'; ct.lineWidth = 1.5; ct.lineJoin = 'round'; ct.stroke(); ct.lineTo(cw, low); ct.lineTo(0, low); ct.fillStyle = 'rgba(255,255,255,.07)'; ct.fill();
+    /* dashed: the height at the pointer. The pale band marks where the pointer is */
+    ct.fillStyle = 'rgba(255,255,255,.1)'; ct.fillRect(p - 9, top, 18, low - top); ct.setLineDash([4, 4]); ct.strokeStyle = 'rgba(255,255,255,.45)'; ct.lineWidth = 1; ct.beginPath(); ct.moveTo(0, Y(e)); ct.lineTo(cw, Y(e)); ct.stroke(); ct.setLineDash([]);
+    ct.font = '400 12px Outfit'; ct.fillStyle = '#A9ADB3'; ct.fillText(`${Math.round(b)} m highest`, 0, 11); ct.fillText(`${Math.round(a)} m lowest`, 0, ch - 2);
+    ct.beginPath(); ct.arc(p, Y(e), 5, 0, 7); ct.fillStyle = '#FF9A4D'; ct.fill(); ct.lineWidth = 2; ct.strokeStyle = '#17191C'; ct.stroke();
   }
   let wait = 0; const move = e => { const r = Q.getBoundingClientRect(); cur = [(e.clientX - r.left - ox) / S, (e.clientY - r.top - oy) / S]; if (!wait) wait = requestAnimationFrame(() => { wait = 0; probe(); }); };
   Q.addEventListener('pointermove', move); Q.addEventListener('pointerdown', move);
