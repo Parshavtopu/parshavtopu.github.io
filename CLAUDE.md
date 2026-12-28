@@ -1,0 +1,34 @@
+# Parshav Topu portfolio website
+
+Live at https://parshavtopu.github.io/. GitHub Pages serves the `main` branch as it is, usually within a minute or two of a push. There is no build step: plain HTML, CSS and JavaScript.
+
+## Run it
+`python3 -m http.server 8000` (on Windows: `py -m http.server 8000`), then open http://localhost:8000. Opening `index.html` directly does not work, because the map loads its data with `fetch`.
+
+## Where things are
+- `index.html`: page structure, opening screen, flood study, dashboard, contact
+- `js/site.js`: one plain script in a block. In order: project data (`jobs`, `detail`), layout plan SVG, report tables and maps, career route, test-design switch, dashboard views, scroll layer stack, contour map
+- `css/site.css`: tokens at the top in `:root`. Breakpoints are 900px and 700px
+- `data/dem.png`: elevation. Height in metres = (red * 256 + green) / 2
+- `data/hero.json`, `data/hotbox.json`: city outline, streams and places, as 0 to 1 positions on the opening map
+- `img/l1` to `l5`: the five map layers in the scroll stack, all in the same frame
+- `reports/`: PDFs linked from the site
+- `DESIGN.md`: colours, type, spacing. Follow it, and update it when a decision changes
+
+## Rules
+- Facts, dates and numbers come from the owner's reports and resume. Never invent or round them differently. Ask when something is missing.
+- Do not add a phone number or home address.
+- The flood article is unpublished: keep "Article in preparation" and "Results may change".
+- Sea level figures are what-if heights, not dated forecasts.
+- Storm simulations on the dashboard are not calibrated: keep that note.
+- Work on a branch and show the owner a preview. Push to `main` only when the owner says so, because that publishes.
+
+## Animation
+- Movement should explain something: water flowing downhill, layers stacking, a route being drawn. Avoid fading in every block.
+- Everything must stop under `prefers-reduced-motion`, and the page must make sense without it. `calm` in `js/site.js` holds that setting.
+- Animate `transform` and `opacity`, or draw on a canvas. Pause canvas loops when off screen or when the tab is hidden.
+- `draw()` paints the opening map and `probe()` paints the moving contour on a second canvas. Put a new animated layer on its own canvas, so the contours are not redrawn every frame.
+- Prefer no library. If one is needed, keep a pinned copy in the repository.
+
+## Check before showing
+Widths 360, 390, 820 and 1440 with no sideways scroll, keyboard only, reduced motion, no console errors, every image and PDF loading.
