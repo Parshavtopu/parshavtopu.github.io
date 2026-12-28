@@ -21,7 +21,7 @@
 <a class="skip" href="#plan">Skip to projects</a>
 
 <header class="bar">
-  <a class="brand" href="#top">Parshav Topu</a>
+  <a class="brand" href="#top"><img src="img/icon.svg" width="34" height="34" alt="">Parshav Topu</a>
   <nav aria-label="Main">
     <a href="#plan">Projects</a>
     <a class="wide" href="#hotspots">Flood study</a>
@@ -39,18 +39,30 @@
     <h1>Parshav<br>Topu</h1>
     <p class="claim">I map where water and cities meet.</p>
     <p>Planner and geospatial analyst, studying Hydro and Renewable Energy at IIT Roorkee.</p>
-    <p class="acts"><a class="btn light" href="#plan">See the projects</a> <a class="btn line" href="#contact">Get in touch</a></p>
+    <p class="acts"><a class="btn light down" href="#plan">See the projects</a> <a class="btn line" href="#contact">Get in touch</a></p>
   </div>
-  <fieldset class="key">
-    <legend>Dehradun, map layers</legend>
-    <label><input type="checkbox" id="k-relief" checked><i class="s relief"></i>Relief</label>
-    <label><input type="checkbox" id="k-contours" checked><i class="s contour"></i>Contours</label>
-    <label><input type="checkbox" id="k-streams" checked><i class="s stream"></i>Streams</label>
-    <label><input type="checkbox" id="k-hot"><i class="s hotspot"></i>Flood hotspots</label>
-    <label><input type="checkbox" id="k-places"><i class="s place"></i>Reported waterlogging</label>
-    <button type="button" id="k-rain" disabled>Start the rain</button>
-  </fieldset>
-  <p class="read"><b id="r-m">640 m</b><span id="r-ll">30.3244° N, 78.0419° E</span><span id="r-hint">Move across the map. The bright line joins ground at the same height.</span></p>
+  <section class="panel" aria-label="Map of Dehradun">
+    <div class="card high">
+      <h2>Height at the pointer</h2>
+      <p class="big"><b id="r-m">672</b> m</p>
+      <canvas id="cut" aria-hidden="true"></canvas>
+      <p class="ends"><span>West</span><span>Slice through the land</span><span>East</span></p>
+    </div>
+    <p class="card num"><span>Latitude</span><b id="r-la">30.3244° N</b></p>
+    <p class="card num"><span>Longitude</span><b id="r-lo">78.0419° E</b></p>
+    <fieldset class="card key">
+      <legend>Map layers</legend>
+      <label><i class="s relief"></i><span>Relief</span><input type="checkbox" id="k-relief" checked></label>
+      <label><i class="s contour"></i><span>Contours</span><input type="checkbox" id="k-contours" checked></label>
+      <label><i class="s stream"></i><span>Streams</span><input type="checkbox" id="k-streams" checked></label>
+      <label><i class="s hotspot"></i><span>Flood hotspots</span><input type="checkbox" id="k-hot"></label>
+      <label><i class="s place"></i><span>Reported waterlogging</span><input type="checkbox" id="k-places"></label>
+    </fieldset>
+    <div class="card wet">
+      <p id="r-hint">Move across the map. The bright line joins ground at the same height.</p>
+      <button type="button" id="k-rain" disabled><span>Start the rain</span></button>
+    </div>
+  </section>
 </section>
 
 <section class="plan" id="plan">
@@ -141,7 +153,7 @@
     <div class="top2">
       <h2>Dehradun water planning</h2>
       <div><p>A live dashboard for planners. It shows where water collects, who lives beside it and where rain could be stored.</p>
-      <p class="acts"><a class="btn light" href="https://parshavtopu.github.io/Dehradun-Dashboard/">Open the live dashboard</a></p></div>
+      <p class="acts"><a class="btn light out" href="https://parshavtopu.github.io/Dehradun-Dashboard/">Open the live dashboard</a></p></div>
     </div>
     <div class="views" role="radiogroup" aria-label="Dashboard view" id="views"></div>
     <figure class="screen"><img id="vimg" src="img/d_water.webp" width="1800" height="1013" alt=""><figcaption id="vcap"></figcaption></figure>
@@ -177,7 +189,7 @@
   <canvas id="foot" aria-hidden="true"></canvas>
   <div class="wrap">
     <h2>Have a place that needs mapping?</h2>
-    <p class="mail"><a href="mailto:tparshav@gmail.com">tparshav@gmail.com</a> <button class="btn line" id="copy" type="button">Copy address</button> <a class="btn line" href="https://www.linkedin.com/in/parshav-topu-3b3129213">LinkedIn</a></p>
+    <p class="mail"><a href="mailto:tparshav@gmail.com">tparshav@gmail.com</a> <button class="btn line" id="copy" type="button"><span aria-live="polite">Copy address</span></button> <a class="btn line out" href="https://www.linkedin.com/in/parshav-topu-3b3129213">LinkedIn</a></p>
     <dl class="block">
       <div><dt>Compiled by</dt><dd>Parshav Topu, Roorkee</dd></div>
       <div><dt>Terrain</dt><dd>SRTM 1 arc-second</dd></div>

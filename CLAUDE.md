@@ -7,7 +7,7 @@ Live at https://parshavtopu.github.io/. GitHub Pages serves the `main` branch as
 
 ## Where things are
 - `index.html`: page structure, opening screen, flood study, dashboard, contact
-- `js/site.js`: one plain script in a block. In order: project data (`jobs`, `detail`), layout plan SVG, report tables and maps, sea level slider, career route, test-design switch, dashboard views, scroll layer stack, contour map
+- `js/site.js`: one plain script in a block. In order: project data (`jobs`, `detail`), layout plan SVG, report tables and maps, sea level slider, career route, test-design switch, dashboard views, scroll layer stack and top bar, buttons, contour map with its side panel (`slice()` draws the ground profile)
 - `js/rain.js`: rain on the opening map. Works out one downhill neighbour per cell from the elevation, then moves the drops. Loaded before `site.js`
 - `css/site.css`: tokens at the top in `:root`. Breakpoints are 900px and 700px
 - `data/dem.png`: elevation. Height in metres = (red * 256 + green) / 2

@@ -48,7 +48,7 @@ $('lots').innerHTML = jobs.map(j => `<li><a href="#${j.id}" style="--c:var(--${j
 $('more').innerHTML = jobs.filter(j => detail[j.id]).map((j, n) => { const d = detail[j.id];
   const pic = d.trio ? `<div class="pic"><div class="trio"><div class="maps">${[['reuse', 'Reuse potential'], ['recharge', 'Recharge potential'], ['frisk', 'Flood risk']].map(m => `<figure><img src="img/${m[0]}.webp" alt="${m[1]} map of Gwalior" loading="lazy"><figcaption>${m[1]}</figcaption></figure>`).join('')}</div><figure><img src="img/cwin.webp" alt="Used water view of the Gwalior dashboard" loading="lazy" style="object-fit:contain"><button type="button" data-zoom="cwin" aria-label="Enlarge the dashboard view"></button></figure></div></div>`
     : `<div class="pic${d.fit ? ' fit' : ''}${d.cover ? ' cover' : ''}"><img src="img/${d.img}.webp" alt="${d.alt}" loading="lazy"${d.pos ? ` style="object-position:${d.pos}"` : ''}><button type="button" data-zoom="${d.img}" aria-label="Enlarge: ${d.alt}"></button></div>`;
-  return `<article class="job${n % 2 ? ' r' : ''}" id="${j.id}" style="--c:var(--${j.c});--t:${j.fg}">${pic}<div class="txt"><h2>${d.h}</h2><p class="where">${d.w}</p><p>${d.d}</p><ul>${d.l.map(x => `<li>${x}</li>`).join('')}</ul><div class="nums">${d.k.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>${d.a ? `<a class="btn ${j.fg === W ? 'light' : ''}" href="${d.a[1]}">${d.a[0]}</a>` : ''}</div></article>${d.extra ? `<section class="extra" id="${d.extra}" aria-label="${d.h}, results"></section>` : ''}`; }).join('');
+  return `<article class="job${n % 2 ? ' r' : ''}" id="${j.id}" style="--c:var(--${j.c});--t:${j.fg}">${pic}<div class="txt"><h2>${d.h}</h2><p class="where">${d.w}</p><p>${d.d}</p><ul>${d.l.map(x => `<li>${x}</li>`).join('')}</ul><div class="nums">${d.k.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>${d.a ? `<a class="btn out${j.fg === W ? ' light' : ''}" href="${d.a[1]}">${d.a[0]}</a>` : ''}</div></article>${d.extra ? `<section class="extra" id="${d.extra}" aria-label="${d.h}, results"></section>` : ''}`; }).join('');
 
 /* ---------- tables and maps from the two reports ---------- */
 const pics = a => `<div class="maps3">${a.map(m => `<figure><div><img src="img/${m[0]}.webp" alt="${m[1]}" loading="lazy" width="${m[2]}" height="${m[3]}"><button type="button" data-zoom="${m[0]}" aria-label="Enlarge: ${m[1]}"></button></div><figcaption>${m[4]}</figcaption></figure>`).join('')}</div>`;
@@ -125,9 +125,13 @@ $('views').addEventListener('change', e => setV(+e.target.value)); setV(0);
 /* ---------- layer stack ---------- */
 const deck = $('deck'), sheets = [...deck.children], steps = [...document.querySelectorAll('.steps li')];
 sheets.forEach((s, i) => s.style.setProperty('--i', i));
-const bar = document.querySelector('.bar'), hero = document.querySelector('.hero');
+const hero = document.querySelector('.hero'), navs = [...document.querySelectorAll('.bar nav a')];
+/* section on the page, and the link in the top bar that it belongs to */
+const places = [['plan', '#plan'], ['hotspots', '#hotspots'], ['dashboard', '#plan'], ['route', '#route'], ['contact', '#contact']];
 function onScroll() {
-  bar.classList.toggle('on', scrollY > hero.offsetHeight - 125);
+  let here = ''; for (const [id, to] of places) if ($(id).getBoundingClientRect().top < innerHeight * .4) here = to;
+  if (scrollY + innerHeight > document.documentElement.scrollHeight - 4) here = '#contact';
+  navs.forEach(n => n.getAttribute('href') === here ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current'));
   const mid = innerHeight * (innerWidth > 900 ? .55 : .9); let k = 0;
   steps.forEach((s, i) => { if (s.getBoundingClientRect().top < mid) k = i; });
   steps.forEach((s, i) => s.classList.toggle('on', i === k)); sheets.forEach((s, i) => s.classList.toggle('up', i > k));
@@ -135,7 +139,16 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
 
-$('copy').onclick = async e => { try { await navigator.clipboard.writeText('tparshav@gmail.com'); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select the address to copy'; } setTimeout(() => e.target.textContent = 'Copy address', 2500); };
+/* ---------- buttons ---------- */
+const copy = $('copy'), says = copy.firstElementChild;
+copy.onclick = async () => { try { await navigator.clipboard.writeText('tparshav@gmail.com'); says.textContent = 'Copied'; copy.classList.add('done'); } catch { says.textContent = 'Select the address to copy'; } setTimeout(() => { says.textContent = 'Copy address'; copy.classList.remove('done'); }, 2500); };
+/* a ring where the button was pressed, like a drop landing on the map. From the keyboard it starts in the middle */
+if (!calm) document.addEventListener('click', e => {
+  const b = e.target.closest('.btn,#k-rain'); if (!b) return;
+  const r = b.getBoundingClientRect(), o = document.createElement('i'); o.className = 'ring';
+  o.style.left = (e.detail ? e.clientX - r.left : r.width / 2) - b.clientLeft + 'px'; o.style.top = (e.detail ? e.clientY - r.top : r.height / 2) - b.clientTop + 'px';
+  o.onanimationend = () => o.remove(); b.append(o);
+});
 
 /* ---------- the map ---------- */
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -166,11 +179,13 @@ Promise.all([load(base + 'data/dem.png'), load(base + 'img/hot.webp'), fetch(bas
   const poly = r => { const p = new Path2D(); r.forEach(g => g.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0] * w, q[1] * H))); return p; };
   const city = poly(J.city), streams = poly(J.streams), cxm = (hb[0] + hb[2]) / 2 * w, cym = (hb[1] + hb[3]) / 2 * H, chm = (hb[3] - hb[1]) * H;
   const rain = makeRain({ z, w, H, streams, canvas: $('rain'), hero, calm, view: () => ({ vw, vh, dpr, S, ox, oy }) });
-  const M = $('map'), Q = $('probe'), m = M.getContext('2d'), q = Q.getContext('2d'); let vw, vh, dpr, S, ox, oy, shown = calm ? levels.length : 0, cur = null;
+  const M = $('map'), Q = $('probe'), m = M.getContext('2d'), q = Q.getContext('2d'); const panel = document.querySelector('.panel'), cut = $('cut'), ct = cut.getContext('2d'); let vw, vh, dpr, S, ox, oy, pl, cw, ch, shown = calm ? levels.length : 0, cur = null;
   function size() {
     vw = hero.clientWidth; vh = hero.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); for (const k of [M, Q]) { k.width = vw * dpr; k.height = vh * dpr; }
-    const phone = vw <= 900, X = vw * (phone ? .5 : .655), Y = vh * (phone ? .665 : .475);
-    S = Math.max(vh * (phone ? .42 : .8) / chm, X / cxm, (vw - X) / (w - cxm), Y / cym, (vh - Y) / (H - cym)); ox = X - cxm * S; oy = Y - cym * S; draw(); probe(); rain.resize();
+    const phone = vw <= 900; pl = phone ? vw : panel.offsetLeft; cw = cut.clientWidth; ch = cut.clientHeight; cut.width = cw * dpr; cut.height = ch * dpr;
+    /* the city sits between the name and the panel. On phones it sits between the buttons and the panel */
+    const intro = document.querySelector('.intro'), X = phone ? vw / 2 : Math.max((intro.offsetLeft + intro.offsetWidth + pl) / 2, pl - 330), Y = phone ? (intro.offsetTop + intro.offsetHeight + panel.offsetTop) / 2 + 30 : vh * .53;
+    S = Math.max(phone ? vh * .42 / chm : Math.min(vh * .8 / chm, (pl - intro.offsetLeft - intro.offsetWidth + 60) / ((hb[2] - hb[0]) * w)), X / cxm, (vw - X) / (w - cxm), Y / cym, (vh - Y) / (H - cym)); ox = X - cxm * S; oy = Y - cym * S; draw(); probe(); rain.resize();
   }
   const T0 = k => k.setTransform(dpr * S, 0, 0, dpr * S, dpr * ox, dpr * oy), T1 = k => k.setTransform(dpr, 0, 0, dpr, 0, 0), on = k => $('k-' + k).checked;
   function lines(k, list) { list.forEach(([e, p]) => { const major = e % 100 === 0; k.lineWidth = (major ? 1.3 : .7) / S; k.strokeStyle = `rgba(255,255,255,${major ? .62 : .34})`; k.stroke(p); }); }
@@ -185,8 +200,8 @@ Promise.all([load(base + 'data/dem.png'), load(base + 'img/hot.webp'), fetch(bas
     if (on('places')) for (const p of J.places) { m.beginPath(); m.arc(p[0] * w, p[1] * H, 5 / S, 0, 7); m.fillStyle = '#F6D64A'; m.fill(); m.lineWidth = 1.5 / S; m.strokeStyle = '#101B2B'; m.stroke(); }
     T1(m); const phone = vw <= 900, g = phone ? m.createLinearGradient(0, 60, 0, vh * .5) : m.createLinearGradient(0, 0, vw * .5, 0);
     g.addColorStop(0, 'rgba(8,38,80,.94)'); g.addColorStop(phone ? .72 : .5, 'rgba(8,38,80,.8)'); g.addColorStop(1, 'rgba(8,38,80,0)'); m.fillStyle = g; m.fillRect(0, 0, vw, phone ? vh * .5 : vh);
-    if (!phone) { /* graticule ticks */ m.fillStyle = m.strokeStyle = '#fff'; m.font = '400 14px Antonio'; m.lineWidth = 1; for (let lo = 77.8; lo < 78.34; lo += .05) { const x = ox + (lo * Math.PI / 180 * R - a) / (c - a) * w * S; if (x < vw * .46 || x > vw - 40) continue; m.fillRect(x, 60, 1, 10); m.fillText(lo.toFixed(2) + '° E', x + 5, 74); }
-      for (let la = 30.2; la < 30.5; la += .05) { const y = oy + (d - R * Math.asinh(Math.tan(la * Math.PI / 180))) / (d - b) * H * S; if (y < 90 || y > vh - 330) continue; m.fillRect(vw - 10, y, 10, 1); m.fillText(la.toFixed(2) + '° N', vw - 64, y + 5); } }
+    if (!phone) { /* graticule ticks */ m.fillStyle = m.strokeStyle = '#fff'; m.font = '400 14px Antonio'; m.lineWidth = 1; for (let lo = 77.8; lo < 78.34; lo += .05) { const x = ox + (lo * Math.PI / 180 * R - a) / (c - a) * w * S; if (x < vw * .46 || x > pl - 60) continue; m.fillRect(x, 60, 1, 10); m.fillText(lo.toFixed(2) + '° E', x + 5, 76); }
+      for (let la = 30.2; la < 30.5; la += .05) { const y = oy + (d - R * Math.asinh(Math.tan(la * Math.PI / 180))) / (d - b) * H * S; T0(m); const taken = [64, 36, 8].some(e => m.isPointInPath(city, (pl - e) * dpr, y * dpr)); T1(m); if (y < 90 || y > vh - 20 || taken) continue; m.fillRect(pl - 10, y, 10, 1); m.fillText(la.toFixed(2) + '° N', pl - 64, y + 5); } }
   }
   function probe() {
     if (!cur) { const x = (78.0419 * Math.PI / 180 * R - a) / (c - a) * w, y = (d - R * Math.asinh(Math.tan(30.3244 * Math.PI / 180))) / (d - b) * H; cur = [x, y]; }
@@ -195,18 +210,29 @@ Promise.all([load(base + 'data/dem.png'), load(base + 'img/hot.webp'), fetch(bas
     if (vw <= 900) q.clearRect(0, 0, vw, vh * .38); else { q.globalCompositeOperation = 'destination-out'; const g = q.createLinearGradient(vw * .28, 0, vw * .46, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); q.fillStyle = g; q.fillRect(0, 0, vw * .46, vh); q.globalCompositeOperation = 'source-over'; }
     const X = ox + x * S, Y = oy + y * S; q.strokeStyle = '#fff'; q.lineWidth = 2; q.beginPath(); q.arc(X, Y, 9, 0, 7); q.moveTo(X - 18, Y); q.lineTo(X - 5, Y); q.moveTo(X + 5, Y); q.lineTo(X + 18, Y); q.moveTo(X, Y - 18); q.lineTo(X, Y - 5); q.moveTo(X, Y + 5); q.lineTo(X, Y + 18); q.stroke();
     const lo = (a + x / w * (c - a)) / R * 180 / Math.PI, la = Math.atan(Math.sinh((d - y / H * (d - b)) / R)) * 180 / Math.PI;
-    $('r-m').textContent = Math.round(e) + ' m'; $('r-ll').textContent = `${la.toFixed(4)}° N, ${lo.toFixed(4)}° E`;
+    $('r-m').textContent = Math.round(e); $('r-la').textContent = la.toFixed(4) + '° N'; $('r-lo').textContent = lo.toFixed(4) + '° E';
+    if (ch) slice(x, y, e);
+  }
+  /* the ground along a west to east line through the pointer, for the part of the map in view */
+  function slice(x, y, e) {
+    const x0 = (vw * .36 - ox) / S, x1 = (pl - ox) / S, top = 16, low = ch - 16, h = []; for (let i = 0; i <= cw; i++) h.push(at(x0 + (x1 - x0) * i / cw, y));
+    const p = Math.max(5, Math.min(cw - 5, (x - x0) / (x1 - x0) * cw)); h[Math.round(p)] = e;
+    const a = Math.min(...h, e), b = Math.max(...h, e), Y = v => low - (v - a) / Math.max(b - a, 60) * (low - top - 6);
+    ct.setTransform(dpr, 0, 0, dpr, 0, 0); ct.clearRect(0, 0, cw, ch); ct.lineWidth = 1; ct.strokeStyle = '#DDE3EA'; ct.beginPath(); for (const g of [top, (top + low) / 2, low]) { ct.moveTo(0, Math.round(g) + .5); ct.lineTo(cw, Math.round(g) + .5); } ct.stroke();
+    ct.beginPath(); h.forEach((v, i) => ct.lineTo(i, Y(v))); ct.strokeStyle = '#151C28'; ct.lineWidth = 1.6; ct.lineJoin = 'round'; ct.stroke(); ct.lineTo(cw, low); ct.lineTo(0, low); ct.fillStyle = 'rgba(5,99,193,.12)'; ct.fill();
+    ct.font = '400 12px Outfit'; ct.fillStyle = '#4A586B'; ct.fillText(`${Math.round(b)} m highest`, 0, 11); ct.fillText(`${Math.round(a)} m lowest`, 0, ch - 2);
+    ct.strokeStyle = '#C2410C'; ct.lineWidth = 1; ct.beginPath(); ct.moveTo(p, top); ct.lineTo(p, low); ct.stroke(); ct.beginPath(); ct.arc(p, Y(e), 5, 0, 7); ct.fillStyle = '#C2410C'; ct.fill(); ct.lineWidth = 2; ct.strokeStyle = '#fff'; ct.stroke();
   }
   let wait = 0; const move = e => { const r = Q.getBoundingClientRect(); cur = [(e.clientX - r.left - ox) / S, (e.clientY - r.top - oy) / S]; if (!wait) wait = requestAnimationFrame(() => { wait = 0; probe(); }); };
   Q.addEventListener('pointermove', move); Q.addEventListener('pointerdown', move);
-  document.querySelector('.key').addEventListener('change', draw);
+  panel.addEventListener('change', draw);
   /* rain button, and a click on the map to pour water */
   const rb = $('k-rain'), names = calm ? ['Show where rain gathers', 'Hide rain paths'] : ['Start the rain', 'Stop the rain'], hint = $('r-hint'), said = hint.textContent; let wetOn = false;
-  rb.textContent = names[0]; rb.disabled = false;
-  rb.onclick = () => { wetOn = !wetOn; rb.textContent = names[+wetOn]; hint.textContent = !wetOn ? said : calm ? 'Lines show where water would gather, from the shape of the land.' : 'Drops follow the shape of the land. Click the map to pour water.'; rain.set(wetOn); };
+  const rl = rb.firstElementChild; rl.textContent = names[0]; rb.disabled = false;
+  rb.onclick = () => { wetOn = !wetOn; rl.textContent = names[+wetOn]; rb.classList.toggle('on', wetOn); hint.textContent = !wetOn ? said : calm ? 'Lines show where water would gather, from the shape of the land.' : 'Drops follow the shape of the land. Click the map to pour water.'; rain.set(wetOn); };
   Q.addEventListener('click', e => { const r = Q.getBoundingClientRect(); rain.pour((e.clientX - r.left - ox) / S, (e.clientY - r.top - oy) / S); });
   size(); addEventListener('resize', () => { if (hero.clientWidth !== vw || Math.abs(hero.clientHeight - vh) > 90) size(); foot(); });
-  document.fonts?.ready.then(draw);
+  document.fonts?.ready.then(() => { draw(); probe(); });
   if (!calm) { const t0 = performance.now(); (function grow(t) { const n = Math.min(levels.length, Math.max(1, Math.round((t - t0) / 1700 * levels.length))); if (n !== shown) { shown = n; draw(); } if (n < levels.length) requestAnimationFrame(grow); })(t0); }
   function foot() { const f = $('foot'), k = f.getContext('2d'), W1 = f.clientWidth, H1 = f.clientHeight; f.width = W1 * dpr; f.height = H1 * dpr; const s = Math.max(W1 / w, H1 / H) * 1.5; k.setTransform(dpr * s, 0, 0, dpr * s, dpr * (W1 - w * s) * .9, 0); k.strokeStyle = 'rgba(255,255,255,.13)'; k.lineWidth = 1 / s; levels.forEach(l => k.stroke(l[1])); }
   foot(); document.body.dataset.ready = 1;
