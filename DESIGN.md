@@ -27,7 +27,7 @@ Scale: 14, 17, 20, 26, 36, 52, clamp to 104 for the name.
 8px steps. Sections 96px (56 on phones). Content 1240px. Corners square, like sheets and plots. Exception: map controls (side panel, layer switches, top bar links) have the round corners of the dashboard: 16px cards, pill buttons. No shadows, except one soft line under the top bar.
 
 ## Components
-**Top bar:** always on the light `sheet` ground, with the mark and the name. Hover shows a grey pill, the section on screen a dark one.
+**Top bar:** a translucent `sheet` ground (68%, blurred), so the page passes under it, with the name and no icon. Hover shows a white pill, the section on screen a dark one.
 **Side panel:** height at the pointer, a west to east slice of the ground, position, layers, rain. A column on the right above 900px, a sheet at the bottom below that. All figures come from `data/dem.png`.
 Buttons are 48px high: solid ink or outlined. Focus is a 3px `hot` outline. Layer switches are real checkboxes. Images with fine detail open full size.
 

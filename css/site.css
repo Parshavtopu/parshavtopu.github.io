@@ -130,12 +130,12 @@ dialog .btn{position:absolute;right:12px;top:12px;z-index:2}.pan{overflow:auto;h
 [data-zoom]:hover:after,[data-zoom]:focus-visible:after{transform:scale(1.2) rotate(90deg)}[data-zoom]:active:after{transform:scale(.95) rotate(90deg)}
 .views label{transition:background .2s}.views b{transition:transform .25s cubic-bezier(.3,.7,.2,1)}.views label:hover b{transform:translateX(6px)}
 
-/* top bar, always on a light ground */
-.bar{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;height:60px;padding:0 24px;background:var(--sheet);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(10,30,60,.16)}
-.brand{display:flex;align-items:center;gap:12px;min-height:44px;font:700 22px var(--head);white-space:nowrap;text-decoration:none}.brand img{border-radius:8px;transition:transform .3s cubic-bezier(.3,.7,.2,1)}.brand:hover img{transform:scale(1.1)}
+/* top bar, a translucent light ground that blurs what passes under it */
+.bar{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;height:60px;padding:0 24px;background:rgba(244,246,249,.68);-webkit-backdrop-filter:blur(4px) saturate(1.8);backdrop-filter:blur(4px) saturate(1.8);color:var(--ink);border-bottom:1px solid rgba(255,255,255,.5);box-shadow:0 2px 14px rgba(10,30,60,.16)}
+.brand{display:flex;align-items:center;min-height:44px;font:700 22px var(--head);white-space:nowrap;text-decoration:none}
 .bar nav{display:flex;gap:4px}
 .bar nav a{position:relative;isolation:isolate;display:flex;align-items:center;min-height:44px;padding:0 18px;text-decoration:none;font-weight:700;transition:transform .12s}
-.bar nav a:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:22px;background:#DCE3EC;opacity:0;transform:scale(.7,.5);transition:transform .25s cubic-bezier(.3,.7,.2,1),opacity .2s}
+.bar nav a:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:22px;background:rgba(255,255,255,.75);opacity:0;transform:scale(.7,.5);transition:transform .25s cubic-bezier(.3,.7,.2,1),opacity .2s}
 .bar nav a:hover:before,.bar nav a[aria-current]:before{opacity:1;transform:none}.bar nav a[aria-current]{color:#fff}.bar nav a[aria-current]:before{background:var(--dark)}.bar nav a:active{transform:scale(.95)}
 
 /* side panel on the opening map, in the look of the Dehradun dashboard */
@@ -244,4 +244,4 @@ thead th{font-size:15px;color:var(--soft);border-bottom:2px solid var(--ink)}th,
 .ride .line i{transform:scale(.62);transition:transform .3s}.ride .line .past i{transform:none}
 @media(max-width:700px){.ride .train{left:2px}.ride .train.w{left:34px}.ride .line li{--x1:8px;--x2:40px}}
 @media(max-width:900px){.intro .btn.line{background:rgba(8,38,80,.75)}}
-@media(max-width:380px){.brand{gap:8px}.bar nav{gap:0}.bar nav a{padding:0 11px}.intro .btn{padding:0 13px}.key{gap:6px}.key label{font-size:13px;gap:5px}}
+@media(max-width:380px){.bar nav{gap:0}.bar nav a{padding:0 11px}.intro .btn{padding:0 13px}.key{gap:6px}.key label{font-size:13px;gap:5px}}
