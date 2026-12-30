@@ -322,3 +322,40 @@ thead th{font-size:15px;color:var(--soft);border-bottom:2px solid var(--ink)}th,
 @media(max-width:1240px){.half{padding-top:64px}}
 .proof{margin-bottom:0;align-items:center}.proof .maps3{grid-template-columns:minmax(0,1fr)}.proof h4{font:700 24px/1.2 var(--head);margin:0 0 8px}.proof p+h4{margin-top:28px}
 @media(max-width:700px){.shore{grid-template-columns:minmax(0,1fr);gap:4px;background:none}.half{background:var(--band)}}
+
+/* reports as books: the cover on the project opens in place, on a desk in the project's tint */
+.vh{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.job .acts{margin:0}.job .btn.pdf{--fill:currentColor;background:none;border-color:currentColor;color:inherit}.job .btn.pdf:before{opacity:.18}.job .btn.pdf:hover,.job .btn.pdf:focus-visible{color:inherit}
+.read:after{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ib) center/contain no-repeat;mask:var(--ib) center/contain no-repeat}
+.job{--ib:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M10 5C8 3.500 5 3 1.500 3v12.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V3C15 3 12 3.500 10 5zM10 5v12.500'/%3E%3C/svg%3E")}
+.job .cover [data-book]{cursor:pointer;z-index:2}.job .cover [data-book]:before{content:"";position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+.job .cover [data-book]:after{content:"";position:absolute;right:24px;top:24px;width:20px;height:20px;background:var(--coal);-webkit-mask:var(--ib) center/contain no-repeat;mask:var(--ib) center/contain no-repeat}.job .cover [data-book]:is(:hover,:focus-visible):before{transform:scale(1.15)}
+.leaf0{position:absolute;left:var(--cx);top:var(--cy);width:var(--cw);height:var(--ch);background:linear-gradient(90deg,rgba(16,27,43,.3),transparent 30%),#fff;opacity:0}
+.job .cover img{transform-origin:var(--cx) 50%;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+@media(prefers-reduced-motion:no-preference){.cover:has([data-book]:is(:hover,:focus-visible)) img{transform:perspective(1800px) rotateY(-24deg)}.cover:has([data-book]:is(:hover,:focus-visible)) .leaf0{opacity:1}}
+.job.reading{display:block;position:relative;height:calc(100svh - 60px);min-height:480px;overflow:clip}.reading>.pic,.reading>.txt{display:none}
+.desk{position:absolute;inset:0;display:flex;flex-direction:column;color:var(--ink);background:color-mix(in srgb,var(--c) 22%,var(--paper));outline:0}
+.table{flex:1;min-height:0;display:flex;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}.closeup .table{overflow:auto;touch-action:auto;cursor:grab}
+.book{position:relative;flex:none;margin:auto;transform-origin:0 0;cursor:pointer;z-index:1}.closeup .book{cursor:inherit}
+.sheet{position:absolute;top:0;width:var(--pw);height:100%;overflow:hidden;background:#fff}.sheet.r{left:var(--pw)}.one .sheet.r{left:0}
+.sheet img{width:100%;height:100%;object-fit:fill;pointer-events:none}.sheet img.wide{object-fit:contain}.sheet.h0 img,.sheet.h1 img{width:200%;max-width:none}.sheet.h1 img{transform:translateX(-50%)}
+.sheet:after{content:"";position:absolute;inset:0 auto 0 0;width:10%;background:linear-gradient(90deg,rgba(16,27,43,.2),transparent);pointer-events:none}.sheet.l:after{inset:0 0 0 auto;transform:scaleX(-1)}
+.edge{position:absolute;top:3px;bottom:3px;background:repeating-linear-gradient(90deg,#fff 0 1px,#AEB7C2 1px 2px)}.edge.l{right:100%;width:var(--el)}.edge.r{left:100%;width:var(--er)}
+.book canvas{position:absolute;pointer-events:none;z-index:2;max-width:none}.sheet[hidden],.book canvas[hidden]{display:none}
+.tools{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 24px;background:var(--paper);color:var(--ink)}
+.tools .at{margin:0;min-width:11.5em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.tools input{flex:0 1 260px;height:44px;margin:0 12px;accent-color:var(--water);cursor:pointer}
+.sect{flex:0 1 290px;margin-right:auto}.sect select{width:100%;height:48px;padding:0 10px;border:2px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:700 16px Lato,sans-serif;text-overflow:ellipsis;cursor:pointer}
+.ico{flex:none;width:48px;height:48px;border:2px solid var(--ink);border-radius:50%;padding:0;background:linear-gradient(currentColor 0 0) center/16px 2px no-repeat;color:var(--ink);cursor:pointer;transition:transform .12s,background-color .2s}.ico:hover:not(:disabled){background-color:var(--street)}.ico:active:not(:disabled){transform:scale(.92)}.ico:disabled{opacity:.35;cursor:default}
+.ico.more{background-image:linear-gradient(currentColor 0 0),linear-gradient(currentColor 0 0);background-position:center;background-size:16px 2px,2px 16px}
+.prev,.next{background-image:none!important}.prev:before,.next:before{content:"";display:block;width:12px;height:12px;margin:auto;border:solid;border-width:0 0 2.5px 2.5px;transform:translateX(3px) rotate(45deg)}.next:before{transform:translateX(-3px) rotate(225deg)}
+.job .tools .shut{margin-left:auto;background:var(--ink);color:var(--onink);border-color:var(--ink)}.job .tools .shut:hover{color:#fff}
+.leaving{background:none;transition:background .5s}.leaving .tools{opacity:0;transition:opacity .3s}.leaving .edge{opacity:0}
+@media(prefers-reduced-motion:no-preference){.desk{animation:desk .5s}.desk .tools{animation:tools .5s .3s backwards}}
+@keyframes desk{from{background-color:var(--c)}}@keyframes tools{from{opacity:0;transform:translateY(20px)}}
+@media(max-width:1180px){.tools input{display:none}}
+@media(max-width:819px){.tools{flex-wrap:wrap;gap:8px;padding:8px 12px}.sect{flex:1 1 60%;order:-2}.job .tools .shut{order:-1;margin:0}.tools .at{flex:1;min-width:0;font-size:15px}}
+
+/* bar charts: every bar starts at the axis and grows to its value, one after the other */
+.hb i{transform-origin:0 50%}.flat0.hb i{transform:scaleX(0)}.flat0.bars i{--w:0%!important}
+.grow.hb i{animation:bar .9s calc(var(--n)*90ms) cubic-bezier(.2,.7,.2,1) backwards}.grow.bars i{animation:score 1.1s calc(var(--n)*250ms) cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes bar{from{transform:scaleX(0)}}@keyframes score{from{--w:0%}}
