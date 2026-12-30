@@ -77,11 +77,29 @@ ${hbars('Tourists in Tripura, by year', [['2017–18', 483488, '4.83 lakh'], ['2
   /* where the pointer touches each class, in the units of js/marsh.js */
   const tips = [148, 170, 144, 138, 108, 92, 72, 78, 40, 6];
   const half = n => `<div class="half"><div class="cols10">${kinds.slice(n * 5, n * 5 + 5).map((k, i) => `<label data-i="${n * 5 + i}"><input type="radio" name="kind" value="${n * 5 + i}" aria-label="${k[1]}: ${k[2]}"${k[0] === 5 ? ' checked' : ''}><b aria-hidden="true">${k[0]}</b></label>`).join('')}</div><i class="nib" aria-hidden="true"></i><p class="tag" aria-hidden="true"></p></div>`;
+  /* close-ups: file, centre on the full map (0 to 1500, 0 to 1125), place, then marked points: colour, x %, y %, note */
+  const spots = [
+    ['peace', 600, 130, 'Bends of the Peace River', [['lime', 28, 39, 'Lime keeps to the river'], ['violet', 43, 40, 'Violet fills the dark ground inside the bends'], ['aqua', 51, 88, 'Aqua appears in small patches to the south']]],
+    ['rochers', 850, 140, 'Where the Peace River turns north', [['lime', 32, 28, 'Lime follows the main river past the turn'], ['violet', 34, 40, 'Violet lies along the inner bank'], ['purple', 67, 66, 'Purple marks part of a dark wetland'], ['green', 45, 86, 'Green appears in a few patches of drier ground']]],
+    ['baril', 690, 390, 'Baril Lake', [['purple', 39, 46, 'Purple follows the rim of the lake'], ['amber', 11, 72, 'Amber covers the bay to the west'], ['sky', 86, 82, 'Blue marks smaller lakes to the south-east']]],
+    ['mamawi', 810, 560, 'Mamawi Lake', [['lime', 63, 46, 'Lime runs along the channel through the lake'], ['purple', 32, 39, 'Purple marks the ponds to the north-west'], ['amber', 78, 67, 'Amber sits in the brown water to the east']]],
+    ['claire', 560, 590, 'Lake Claire, east shore', [['lime', 20, 50, 'Lime covers the open lake'], ['amber', 74, 47, 'Amber marks a sheltered bay'], ['sky', 61, 43, 'Blue marks a small pond'], ['purple', 79, 85, 'Purple covers most of one lake behind the shore']]],
+    ['spit', 240, 730, 'Lake Claire, south-west shore', [['lime', 80, 20, 'Lime covers the open lake'], ['sky', 63, 36, 'Blue follows old shorelines'], ['purple', 31, 74, 'Purple curves around the edge of a small lake'], ['violet', 14, 39, 'Violet lies on the ground to the west']]],
+    ['athab', 1170, 480, 'Lake Athabasca, west end', [['lime', 67, 24, 'Lime covers the lake and stops at a straight edge'], ['purple', 47, 62, 'Purple marks a small bay on the south shore'], ['violet', 25, 16, 'Violet marks wooded ground between the channels']]],
+    ['rich', 1165, 915, 'Richardson Lake', [['lime', 52, 62, 'Lime covers the lake in several pieces'], ['amber', 42, 25, 'Amber marks one patch near the north shore'], ['purple', 69, 15, 'Purple marks part of a dark wetland across the river']]]];
+  const abc = 'ABCD', dot = (m, j, tag) => `<${tag} class="pt" style="--k:var(--m-${m[0]});${tag === 'i' ? `left:${m[1]}%;top:${m[2]}%` : ''}" aria-hidden="true">${abc[j]}</${tag}>`;
+  const tour = `<div class="tour" id="tour" role="group" aria-roledescription="carousel" aria-label="Eight marked places in the delta"><div class="views8"><ul class="reel" id="reel">
+${spots.map((s, i) => `<li><img src="img/pad-${s[0]}.webp" width="1500" height="1000" loading="lazy" alt="Satellite image: ${s[3]}"><img class="marks" src="img/pad-${s[0]}-marks.webp" width="1500" height="1000" loading="lazy" alt="The same view with the digitised areas in colour">${s[4].map((m, j) => dot(m, j, 'i')).join('')}<button type="button" data-zoom="pad-${s[0]}-marks" aria-label="Enlarge: ${s[3]}"></button></li>`).join('')}</ul>
+<div class="turn"><button type="button" class="prev" aria-label="Previous place"></button><span id="tn">1 / ${spots.length}</span><button type="button" class="next" aria-label="Next place"></button><label class="ov"><input type="checkbox" role="switch" id="marks" checked>Digitised areas</label></div></div>
+<div class="where"><div class="note" id="tnote" aria-live="polite"></div>
+<div class="finder"><img src="img/vegmap.webp" width="1500" height="1125" loading="lazy" alt="Map of all the areas digitised in the Peace-Athabasca Delta"><i class="frame" aria-hidden="true"></i>${spots.map((s, i) => `<button type="button" data-n="${i}" style="left:${(s[1] / 15).toFixed(1)}%;top:${(s[2] / 11.25).toFixed(1)}%" aria-label="${i + 1}: ${s[3]}">${i + 1}</button>`).join('')}</div>
+<p class="small">Pick a number to go to that place. <button type="button" class="full" data-zoom="vegmap" aria-label="Enlarge: Map of the digitised land cover areas in the Peace-Athabasca Delta">Open the full map</button></p></div>
+<p class="small src">Digitised areas: AccionLAND map, placed over the satellite image for this website, so the fit is approximate. The notes say where each colour falls, not which class it is. Satellite image: contains modified Copernicus Sentinel data 2024 (Sentinel-2, 11 August 2024). It is not the imagery used in the project.</p></div>`;
   $('x-vegetation').innerHTML = `<div class="wrap"><h3>Ten classes, from water to forest</h3><p class="lead">A model learns from examples. Each area I outlined had to fit one of these ten rules. Move across the drawing, or tap it, to read them.</p>
 <div class="shore" id="shore" role="radiogroup" aria-label="Land cover classes">${half(0)}${half(1)}</div><div class="under"><p class="small">A drawing to explain the classes, not a measured section. Numbers are the class numbers used in the project.</p>${calm ? '' : '<button type="button" id="still">Pause movement</button>'}</div>
-<div class="two proof">${pics([['vegmap', 'Map of the digitised land cover areas in the Peace-Athabasca Delta', 1500, 1125, 'Areas digitised in the project, by class. Map: AccionLAND.']])}
-<div><h4>What the map shows</h4><p>Each outline is one digitised area. The brief asked for areas whose class could be read with high confidence, so the outlines do not fill the whole delta.</p>
-<h4>Why thistle matters here</h4><p>In this delta, thistle and willow spread when floods are far apart and shrink when floods return. They move into grassland where wood bison graze and calve, so the park tracks the change on the ground and from above.</p>
+${tour}
+<div class="two proof"><div><h4>What the map shows</h4><p>Each outline is one digitised area. The brief asked for areas whose class could be read with high confidence, so the outlines do not fill the whole delta.</p></div>
+<div><h4>Why thistle matters here</h4><p>In this delta, thistle and willow spread when floods are far apart and shrink when floods return. They move into grassland where wood bison graze and calve, so the park tracks the change on the ground and from above.</p>
 <p class="small">Background: <a href="https://whc.unesco.org/document/191641">Canada’s 2022 report to UNESCO on Wood Buffalo National Park</a>, pages 16 and 17. The report does not mention this project.</p></div></div></div>`;
   const shore = $('shore'), halves = [...shore.children];
   const pick = i => { const k = kinds[i], h = halves[i / 5 >> 0];
@@ -98,6 +116,25 @@ ${hbars('Tourists in Tripura, by year', [['2017–18', 483488, '4.83 lakh'], ['2
   shore.addEventListener('change', e => { const i = +e.target.value; pick(i); if (!near) marsh.puff(i * 120 + 60); });
   const still = $('still'); if (still) still.onclick = () => { const on = still.textContent === 'Pause movement'; marsh.hold(on); still.textContent = on ? 'Start movement' : 'Pause movement'; };
   pick(+shore.querySelector(':checked').value);
+
+  /* the carousel: the scroller is the state, so swipe, buttons, arrow keys and map numbers all agree */
+  const box = $('tour'), reel = $('reel'), nums = [...box.querySelectorAll('[data-n]')], last = spots.length - 1; let at = -1, goal = null, wide = reel.clientWidth;
+  const show = i => { if (i === at) return; at = i; const s = spots[i];
+    $('tn').textContent = `${i + 1} / ${spots.length}`; $('tnote').innerHTML = `<h4>${s[3]}</h4><ul>${s[4].map((m, j) => `<li>${dot(m, j, 'b')}${m[3]}</li>`).join('')}</ul>`;
+    nums.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+    [...reel.children].forEach((l, n) => l.inert = n !== i);
+    box.querySelector('.frame').style.cssText = `left:${s[1] / 15}%;top:${s[2] / 11.25}%`; box.querySelector('.prev').disabled = i === 0; box.querySelector('.next').disabled = i === last; };
+  const go = i => { i = Math.min(last, Math.max(0, i)); goal = i; show(i); reel.scrollTo({ left: i * reel.clientWidth, behavior: calm ? 'auto' : 'smooth' }); };
+  /* while the width changes, the browser moves the scroller itself: that is not a swipe */
+  const settle = () => { if (reel.clientWidth !== wide) return; const i = Math.round(reel.scrollLeft / reel.clientWidth); if (goal === null) show(i); else if (Math.abs(reel.scrollLeft - goal * reel.clientWidth) < 2) goal = null; };
+  reel.addEventListener('scroll', settle, { passive: true }); ['pointerdown', 'wheel', 'touchstart'].forEach(t => reel.addEventListener(t, () => goal = null, { passive: true }));
+  /* prev and next lose focus when they are disabled at the ends, so hand it to the other one */
+  const step = d => { go(at + d); if (at === 0) box.querySelector('.next').focus({ preventScroll: true }); if (at === last) box.querySelector('.prev').focus({ preventScroll: true }); };
+  box.querySelector('.prev').onclick = () => step(-1); box.querySelector('.next').onclick = () => step(1); nums.forEach((b, n) => b.onclick = () => go(n));
+  box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(at + d); } });
+  $('marks').onchange = e => { box.classList.toggle('bare', !e.target.checked); reel.querySelectorAll('[data-zoom]').forEach((b, i) => b.dataset.zoom = `pad-${spots[i][0]}${e.target.checked ? '-marks' : ''}`); };
+  new ResizeObserver(() => { wide = reel.clientWidth; goal = at; reel.scrollTo({ left: at * reel.clientWidth, behavior: 'instant' }); }).observe(reel);
+  show(0);
 }
 
 /* ---------- sea level slider ---------- */
