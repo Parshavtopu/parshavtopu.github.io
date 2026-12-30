@@ -266,15 +266,13 @@ thead th{font-size:15px;color:var(--soft);border-bottom:2px solid var(--ink)}th,
 @media(max-width:380px){.bar nav a{padding:0 8px}}
 
 /* ---------- vegetation classes ---------- */
-#x-vegetation{--leaf:#2F7A4B;--reed:#7C8F2E;--thistle:#A0448F;--soil:#C9B79C}
-[data-look=dark] #x-vegetation{--leaf:#5DAE7C;--reed:#B3C25A;--thistle:#D983C8;--soil:#4A3F33}
+#x-vegetation{--leaf:#2F7A4B;--leaf2:#3F8F5C;--reed:#7C8F2E;--reed2:#98A646;--thistle:#A0448F;--soil:#C9B79C;--fish:#3E6C94;--fish2:#C46A3A;--bug:#2B3440;--wing:#7FA3C4;--moth:#E39A2D}
+[data-look=dark] #x-vegetation{--leaf:#5DAE7C;--leaf2:#4A9468;--reed:#B3C25A;--reed2:#93A345;--thistle:#D983C8;--soil:#4A3F33;--fish:#A9CBEA;--fish2:#F0A06C;--bug:#C9D0D8;--wing:#EAF2FA;--moth:#F2B75A}
 .shore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:36px;background:var(--band)}
-#x-vegetation .proof{margin-top:56px}.half{position:relative}.half svg{display:block;width:100%;height:auto}
-.wtr{fill:var(--river);opacity:.55}.gnd{fill:var(--soil)}
-.pl{fill:none;stroke:var(--leaf);stroke-width:2.5;stroke-linecap:round;transform-box:fill-box;transform-origin:50% 100%;transition:transform .7s cubic-bezier(.2,.8,.3,1) var(--k)}
-.shore.bare .pl{transform:scaleY(0)}
-.pl ellipse,.pl polygon{fill:var(--leaf);stroke:none}.p3,.p4{stroke:var(--reed)}.p5 circle{fill:var(--thistle);stroke:none}.p7 ellipse{opacity:.8}
-.half{container-type:inline-size;touch-action:pan-y}
+#x-vegetation .proof{margin-top:56px}.half{position:relative;container-type:inline-size;touch-action:pan-y}.half:before{content:"";display:block;padding-top:61.67%}
+.half canvas{position:absolute;inset:0;width:100%;height:100%}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;margin-top:14px}.under .small{margin:0;flex:1 1 280px}
+#still{min-height:44px;padding:0 18px;border:2px solid var(--ink);background:none;color:var(--ink);font:700 15px Lato,sans-serif;cursor:pointer}#still:hover{background:var(--ink);color:var(--onink)}
 .cols10{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .cols10 label{position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;cursor:pointer}
 .cols10 input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
