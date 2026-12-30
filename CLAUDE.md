@@ -11,11 +11,12 @@ Live at https://parshavtopu.github.io/. GitHub Pages serves the `main` branch as
 - `js/rain.js`: rain on the opening map. Works out one downhill neighbour per cell from the elevation, then moves the drops. Loaded before `site.js`
 - `js/marsh.js`: the moving drawing of the ten land cover classes: ground, plants in the wind, fish and insects, on one canvas per half. Loaded before `site.js`
 - `js/govern.js`: "Who governs what", the flowchart under the district plan. Offices and links are nested lists at the top, read off `img/hier.webp`. Columns are levels from 1100px up, an indented list for one sector below that. Loaded after `site.js`
+- `js/book.js`: the two reports as books that open from their covers. Pages at rest are pictures, the turning leaf is a canvas. A3 pages fold out over two sides. Loaded last
 - `css/site.css`: tokens at the top, light in `:root` and dark in `[data-look=dark]`. Check every change in both. Breakpoints are 900px and 700px
 - `data/dem.png`: elevation. Height in metres = (red * 256 + green) / 2
 - `data/hero.json`, `data/hotbox.json`: city outline, streams and places, as 0 to 1 positions on the opening map
 - `img/l1` to `l5`: the five map layers in the scroll stack, all in the same frame
-- `reports/`: PDFs linked from the site
+- `reports/`: PDFs linked from the site. `reports/arctic/` and `reports/tripura/` hold the page pictures, text and sections for the books. After changing a PDF, run `python3 tools/pages.py`, or the book will show the old pages
 - `DESIGN.md`: colours, type, spacing. Follow it, and update it when a decision changes
 
 ## Rules
