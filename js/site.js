@@ -147,6 +147,12 @@ const T = [
 const setT = i => { const t = T[i], w = v => (v - .5) / .5 * 100 + '%'; $('timg').src = `img/${t[0]}.webp`; $('b1').style.setProperty('--w', w(t[1])); $('b2').style.setProperty('--w', w(t[2])); $('v1').textContent = t[1].toFixed(3); $('v2').textContent = t[2].toFixed(3); $('say').textContent = t[3]; };
 $('seg').addEventListener('change', e => setT(+e.target.value)); setT(+($('seg').querySelector(':checked')?.value || 0));
 
+/* ---------- bar charts grow from zero, once, when they come into view. The figures beside them never change ---------- */
+if (!calm) {
+  const grow = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; grow.unobserve(e.target); e.target.classList.replace('flat0', 'grow'); }), { threshold: .35 });
+  document.querySelectorAll('.hb,.bars').forEach(c => { c.querySelectorAll('i').forEach((b, n) => b.style.setProperty('--n', n)); c.classList.add('flat0'); grow.observe(c); });
+}
+
 /* ---------- dashboard views ---------- */
 const V = [['water', '12', 'waterlogging areas', 'Built-up areas ranked by how often radar saw a signal after rain. Places to inspect, not confirmed flooding.'], ['homes', '108', 'slum settlements', 'Settlements by height above the nearest stream. Fifteen sit less than 2 m above it.'], ['save', '49', 'parks and grounds', 'Open ground that could hold about 1.7 lakh m³ of storm water at a depth of 30 cm.'], ['flood', '5', 'storm options', 'Change the rain, runoff and drain size, then replay the storm on the map.']];
 $('views').innerHTML = V.map((v, i) => `<label><input type="radio" name="v" value="${i}"${i ? '' : ' checked'}><b>${v[1]}</b>${v[2]}</label>`).join('');
