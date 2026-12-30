@@ -80,12 +80,13 @@ home.innerHTML = `<div class="wrap"><h3>Who governs what</h3><p class="lead">Eac
 const chart = document.getElementById('gov'), svg = chart.querySelector('svg'), crumb = document.getElementById('crumb'), root = chart.querySelector('.root');
 const bands = [...chart.querySelectorAll('.sec')], radios = [...home.querySelectorAll('.picks input')], sel = document.getElementById('sec1');
 all.forEach(n => n.el = chart.querySelector(`[data-n="${n.id}"]`));
-const hint = 'Point at an office, or pick one, to trace its line.';
+const hint = 'Point at a sector to see its chart, then at an office to trace its line.';
 let links = [], only = -1, held = null, drawn = new Set();
 
 /* ---------- layout: levels are columns, sectors are rows ---------- */
 const GAP = 10, MID = 18, IN = 18;
 function lay() {
+  const step = only < 0 ? .22 : .12; // one sector on its own is drawn faster
   const big = wide.matches; chart.classList.toggle('flow', big); links = []; svg.textContent = '';
   bands.forEach((b, i) => b.hidden = only >= 0 && i !== only);
   if (!big) { all.forEach(n => n.el.removeAttribute('style')); chart.style.height = ''; return watch(); }
@@ -117,10 +118,10 @@ function lay() {
     if (a.l === b.l) return link(a, b, `M${a.x + 22},${a.y + a.h}V${b.y}`);
     const g = X(b.l) - lane / 2 + 9; link(a, b, `M${a.x + a.w},${a.y + MID + 8}H${g}V${b.y + MID + 8}H${b.x}`); });
   svg.setAttribute('viewBox', `0 0 ${W} ${y}`); svg.style.height = y + 'px';
-  bands.forEach((b, i) => { const g = document.createElementNS(svg.namespaceURI, 'g'); g.dataset.b = i; g.innerHTML = links.filter(l => l.band === i).map(l => `<path pathLength="1" d="${l.d}" style="--d:${(l.a ? (l.a.deep + 1) * .22 : 0).toFixed(2)}s"/>`).join(''); svg.append(g); links.filter(l => l.band === i).forEach((l, k) => l.el = g.children[k]); });
+  bands.forEach((b, i) => { const g = document.createElementNS(svg.namespaceURI, 'g'); g.dataset.b = i; g.innerHTML = links.filter(l => l.band === i).map(l => `<path pathLength="1" d="${l.d}" style="--d:${(l.a ? (l.a.deep + 1) * step : 0).toFixed(2)}s"/>`).join(''); svg.append(g); links.filter(l => l.band === i).forEach((l, k) => l.el = g.children[k]); });
   const path = c => { const p = document.createElementNS(svg.namespaceURI, 'path'); p.setAttribute('class', c); return svg.appendChild(p); };
   path('rule').setAttribute('d', rules.map(v => `M20,${v}H${W}`).join('')); path('run');
-  live.forEach(n => n.el.style.setProperty('--d', (n.deep * .22 + .2).toFixed(2) + 's'));
+  live.forEach(n => n.el.style.setProperty('--d', (n.deep * step + step).toFixed(2) + 's'));
   watch(); shown = undefined; trace(held);
 }
 
@@ -174,7 +175,16 @@ chart.addEventListener('keydown', e => {
 function choose(i) {
   only = i; held = null; radios[i + 1].checked = true; sel.value = i; drawn = new Set(); trace(null); rove(tops[Math.max(0, i)]); lay();
 }
-radios.forEach(r => r.addEventListener('change', () => choose(+r.value))); sel.addEventListener('change', () => choose(+sel.value));
+/* a mouse only has to rest on a sector. The short wait lets it cross other buttons on the way to the chart,
+   and a page scrolling under a still mouse does not count */
+let wait = 0, over = null; const picks = home.querySelector('.picks');
+picks.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !(e.movementX || e.movementY)) return;
+  const r = e.target.closest('label')?.firstElementChild || null; if (r === over) return;
+  over = r; clearTimeout(wait); if (r && +r.value !== only) wait = setTimeout(() => choose(+r.value), 130);
+});
+picks.addEventListener('pointerleave', () => { over = null; clearTimeout(wait); });
+radios.forEach(r => r.addEventListener('change', () => { clearTimeout(wait); choose(+r.value); })); sel.addEventListener('change', () => choose(+sel.value));
 wide.addEventListener('change', () => choose(wide.matches ? -1 : 0));
 let was = 0; new ResizeObserver(() => { if (chart.clientWidth !== was) { was = chart.clientWidth; lay(); } }).observe(chart);
 document.fonts?.ready.then(lay);
