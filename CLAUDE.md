@@ -17,7 +17,7 @@ Live at https://parshavtopu.github.io/. GitHub Pages serves the `main` branch as
 - `data/hero.json`, `data/hotbox.json`: city outline, streams and places, as 0 to 1 positions on the opening map
 - `img/l1` to `l5`: the five map layers in the scroll stack, all in the same frame
 - `img/pad-*.webp`: eight close-ups for the vegetation carousel, each as a plain Sentinel-2 image and a `-marks` copy with the digitised areas of `img/vegmap.webp` on top. Both must keep the same frame, 300 by 200 pixels of that map. Places and notes are `spots` in `js/site.js`
-- `img/gwl-*.webp` and the older `reuse`, `recharge`, `frisk`, `cwin`: the maps in the Gwalior viewer. The list is `city` in `js/site.js`; to add a map, add a picture and one line there
+- `img/gwl-*.webp` and `cwin`: the maps in the Gwalior viewer, each with a 360 by 240 `-s` copy for the row of small maps. The list is `city` in `js/site.js`; to add a map, add both pictures and one line there. Tall maps must keep the same frame
 - `reports/`: PDFs linked from the site. `reports/arctic/` and `reports/tripura/` hold the page pictures, text and sections for the books. After changing a PDF, run `python3 tools/pages.py`, or the book will show the old pages
 - `DESIGN.md`: colours, type, spacing. Follow it, and update it when a decision changes
 
