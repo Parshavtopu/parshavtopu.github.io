@@ -38,7 +38,7 @@ Contours draw once from low to high ground. Layers follow the scroll. All of it 
 - **Rain:** off until the visitor presses the button. Drops take the downhill path from the elevation data, and a line gets wider as more drops share it. With "reduce motion" the button shows a still picture of the same paths.
 - **Layout plan:** builds up once, in about 4 seconds: river, roads, zones, buildings. It finishes at once if someone tabs into it.
 - **Route:** both lines are drawn by the scroll, over a pale track that is always visible.
-- **Land cover classes:** plants come up once, from the water to the high ground, so the drawing reads as a wet to dry order. Picking a class frames it on the drawing. The drawing is an explanation, not a survey, and says so.
+- **Land cover classes:** plants come up once, from the water to the high ground, so the drawing reads as a wet to dry order. A label with a nib follows the cursor and gives the class and its rule; there is no list below. Grass, thistle and trees lean away from the cursor and spring back, grass most and conifers least. With "reduce motion" the label still works and the plants stay still. The drawing is an explanation, not a survey, and says so.
 - **Sea level:** the slider stops only at the four heights in the report. Figures change at once and never count through values that are not in the report. One dot is one million people.
 
 ## Report bands

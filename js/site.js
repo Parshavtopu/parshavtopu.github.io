@@ -77,28 +77,49 @@ ${hbars('Tourists in Tripura, by year', [['2017–18', 483488, '4.83 lakh'], ['2
   const pts = [[0, 246], [120, 240], [240, 218], [330, 190], [372, 146], [420, 141], [470, 146], [500, 166], [585, 164], [612, 142], [720, 137], [840, 128], [945, 126], [975, 156], [1062, 156], [1092, 112], [1140, 88], [1200, 80]];
   const at = x => { const i = pts.findIndex(p => p[0] >= x), b = pts[i], a = pts[i - 1] || b; return a === b ? b[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
   let q = 11; const rand = () => (q = q * 16807 % 2147483647) / 2147483647;
-  const many = (x0, x1, gap, f) => { let o = ''; for (let x = x0; x < x1; x += gap) { const u = x + rand() * gap * .5; o += f(u, at(u), rand()); } return o; };
-  const grass = (x, y, k) => `<path d="M${x.toFixed(1)},${y.toFixed(1)}q${(k * 6 - 3).toFixed(1)},-20 ${(k * 14 - 7).toFixed(1)},-${(30 + k * 16).toFixed(1)}"/>`;
+  /* every plant is its own group, rooted at data-x, data-y, so that it can bend */
+  const many = (x0, x1, gap, f) => { let o = ''; for (let x = x0; x < x1; x += gap) { const u = x + rand() * gap * .5, y = at(u); o += `<g class="one" data-x="${u.toFixed(1)}" data-y="${y.toFixed(1)}">${f(u, y, rand())}</g>`; } return o; };
+  const grass = (x, y, k) => `<path d="M${x.toFixed(1)},${(y + 4).toFixed(1)}q${(k * 6 - 3).toFixed(1)},-22 ${(k * 14 - 7).toFixed(1)},-${(34 + k * 16).toFixed(1)}"/>`;
   const plants = ['',
-    many(132, 232, 14, (x, y, k) => `<path d="M${x.toFixed(1)},${y.toFixed(1)}q9,-14 0,-28t0,-${(16 + k * 12).toFixed(1)}"/>`),
+    many(132, 232, 14, (x, y, k) => `<path d="M${x.toFixed(1)},${(y + 4).toFixed(1)}q9,-16 0,-32t0,-${(16 + k * 12).toFixed(1)}"/>`),
     many(250, 338, 15, x => `<ellipse cx="${x.toFixed(1)}" cy="150" rx="6.5" ry="3"/>`),
-    many(378, 466, 17, (x, y) => `<path d="M${x.toFixed(1)},${(y + 9).toFixed(1)}h8"/>`),
-    many(490, 594, 7, grass), many(610, 714, 7, grass),
-    many(728, 832, 17, (x, y, k) => { const h = 38 + k * 16, t = (y - h).toFixed(1); return `<path d="M${x.toFixed(1)},${y.toFixed(1)}V${t}m0,${(h * .55).toFixed(1)}l-8,-7m8,1l8,-8"/><circle cx="${x.toFixed(1)}" cy="${t}" r="5"/>`; }),
-    many(852, 940, 25, (x, y, k) => `<path d="M${x.toFixed(1)},${y.toFixed(1)}v-14"/><ellipse cx="${x.toFixed(1)}" cy="${(y - 26 - k * 5).toFixed(1)}" rx="16" ry="${(15 + k * 5).toFixed(1)}"/>`),
-    many(974, 1064, 22, (x, y, k) => { const h = 84 + k * 22; return `<path d="M${x.toFixed(1)},${y.toFixed(1)}v-${h.toFixed(1)}"/><ellipse cx="${x.toFixed(1)}" cy="${(y - h * .68).toFixed(1)}" rx="9" ry="${(h * .4).toFixed(1)}"/>`; }),
-    many(1092, 1182, 22, (x, y, k) => { const h = 58 + k * 14; return `<path d="M${x.toFixed(1)},${y.toFixed(1)}v-12"/><polygon points="${x.toFixed(1)},${(y - h).toFixed(1)} ${(x - 13).toFixed(1)},${(y - 10).toFixed(1)} ${(x + 13).toFixed(1)},${(y - 10).toFixed(1)}"/>`; })];
-  const land = `<rect class="wtr" y="150" width="1200" height="110"/>${plants.map((g, i) => `<g class="pl p${kinds[i][0]}" style="--k:${(i * .16).toFixed(2)}s">${g}</g>`).join('')}<path class="gnd" d="M${pts.map(p => p.join()).join('L')}L1200,260L0,260Z"/>`;
-  const half = n => `<div class="half"><svg viewBox="${n * 600} 0 600 260" aria-hidden="true">${land}</svg><div class="cols10">${kinds.slice(n * 5, n * 5 + 5).map(k => `<label for="kind${k[0]}" data-kind="${k[0]}" aria-hidden="true"><b>${k[0]}</b></label>`).join('')}</div></div>`;
-  $('x-vegetation').innerHTML = `<div class="wrap"><h3>Ten classes, from water to forest</h3><p class="lead">A model learns from examples. Each area I outlined had to fit one of these ten rules. Pick a class to find it on the drawing.</p>
-<div class="shore" id="shore">${half(0)}${half(1)}</div><p class="small">A drawing to explain the classes, not a measured section. Numbers are the class numbers used in the project.</p>
-<fieldset class="kinds" id="kinds"><legend>Land cover classes</legend>${kinds.map(k => `<label><input type="radio" name="kind" id="kind${k[0]}" value="${k[0]}"${k[0] === 5 ? ' checked' : ''}><b>${k[0]}</b><span><strong>${k[1]}</strong>${k[2]}</span></label>`).join('')}</fieldset>
+    '',
+    many(490, 586, 7, grass), many(612, 714, 7, grass),
+    many(728, 832, 17, (x, y, k) => { const h = 38 + k * 16, t = (y - h).toFixed(1); return `<path d="M${x.toFixed(1)},${(y + 4).toFixed(1)}V${t}m0,${(h * .55).toFixed(1)}l-8,-7m8,1l8,-8"/><circle cx="${x.toFixed(1)}" cy="${t}" r="5"/>`; }),
+    many(852, 940, 25, (x, y, k) => `<path d="M${x.toFixed(1)},${(y + 4).toFixed(1)}v-18"/><ellipse cx="${x.toFixed(1)}" cy="${(y - 26 - k * 5).toFixed(1)}" rx="16" ry="${(15 + k * 5).toFixed(1)}"/>`),
+    many(974, 1064, 22, (x, y, k) => { const h = 84 + k * 22; return `<path d="M${x.toFixed(1)},${(y + 4).toFixed(1)}v-${h.toFixed(1)}"/><ellipse cx="${x.toFixed(1)}" cy="${(y - h * .68).toFixed(1)}" rx="9" ry="${(h * .4).toFixed(1)}"/>`; }),
+    many(1092, 1182, 22, (x, y, k) => { const h = 58 + k * 14; return `<path d="M${x.toFixed(1)},${(y + 4).toFixed(1)}v-16"/><polygon points="${x.toFixed(1)},${(y - h).toFixed(1)} ${(x - 13).toFixed(1)},${(y - 10).toFixed(1)} ${(x + 13).toFixed(1)},${(y - 10).toFixed(1)}"/>`; })];
+  /* where the pointer touches each class, in drawing units, and how far its plants bend, in degrees */
+  const tips = [150, 176, 144, 140, 116, 92, 72, 74, 44, 8], bends = [0, 20, 0, 0, 30, 30, 20, 13, 10, 9];
+  const land = n => `<rect class="wtr" y="150" width="1200" height="110"/>${plants.map((g, i) => (i / 5 >> 0) === n ? `<g class="pl p${kinds[i][0]}" data-i="${i}" style="--k:${(i * .16).toFixed(2)}s">${g}</g>` : '').join('')}<path class="gnd" d="M${pts.map(p => p.join()).join('L')}L1200,260L0,260Z"/>`;
+  const half = n => `<div class="half"><svg viewBox="${n * 600} -110 600 370" aria-hidden="true">${land(n)}</svg><div class="cols10">${kinds.slice(n * 5, n * 5 + 5).map((k, i) => `<label data-i="${n * 5 + i}"><input type="radio" name="kind" value="${n * 5 + i}" aria-label="${k[1]}: ${k[2]}"${k[0] === 5 ? ' checked' : ''}><b aria-hidden="true">${k[0]}</b></label>`).join('')}</div><i class="nib" aria-hidden="true"></i><p class="tag" aria-hidden="true"></p></div>`;
+  $('x-vegetation').innerHTML = `<div class="wrap"><h3>Ten classes, from water to forest</h3><p class="lead">A model learns from examples. Each area I outlined had to fit one of these ten rules. Move across the drawing, or tap it, to read them.</p>
+<div class="shore" id="shore" role="radiogroup" aria-label="Land cover classes">${half(0)}${half(1)}</div><p class="small">A drawing to explain the classes, not a measured section. Numbers are the class numbers used in the project.</p>
 <div class="two proof">${pics([['vegmap', 'Map of the digitised land cover areas in the Peace-Athabasca Delta', 1500, 1125, 'Areas digitised in the project, by class. Map: AccionLAND.']])}
 <div><h4>What the map shows</h4><p>Each outline is one digitised area. The brief asked for areas whose class could be read with high confidence, so the outlines do not fill the whole delta.</p>
 <h4>Why thistle matters here</h4><p>In this delta, thistle and willow spread when floods are far apart and shrink when floods return. They move into grassland where wood bison graze and calve, so the park tracks the change on the ground and from above.</p>
 <p class="small">Background: <a href="https://whc.unesco.org/document/191641">Canada’s 2022 report to UNESCO on Wood Buffalo National Park</a>, pages 16 and 17. The report does not mention this project.</p></div></div></div>`;
-  const shore = $('shore'), pick = v => shore.querySelectorAll('[data-kind]').forEach(l => l.classList.toggle('on', l.dataset.kind === v));
-  $('kinds').addEventListener('change', e => pick(e.target.value)); pick($('kinds').querySelector(':checked').value);
+  const shore = $('shore'), halves = [...shore.children];
+  const pick = i => { const k = kinds[i], h = halves[i / 5 >> 0];
+    halves.forEach(o => o.classList.toggle('has', o === h)); shore.querySelectorAll('label').forEach(l => l.classList.toggle('on', +l.dataset.i === i));
+    h.style.setProperty('--x', (i % 5 + .5) * 20 + 'cqw'); h.style.setProperty('--y', ((tips[i] - 260) / 6).toFixed(2) + 'cqw'); h.querySelector('.tag').innerHTML = `<b>${k[1]}</b>${k[2]}`; };
+  /* plants lean away from the cursor and spring back; the loop stops once they are still */
+  const stems = [...shore.querySelectorAll('.pl')].flatMap(g => [...g.children].map(el => ({ el, i: +g.dataset.i, x: +el.dataset.x, y: +el.dataset.y, a: 0, v: 0 })));
+  let px = null, going = 0;
+  const blow = () => { let busy = false;
+    for (const p of stems) { const d = px === null ? 99 : p.x - px, to = Math.abs(d) < 70 ? (d < 0 ? -1 : 1) * (1 - Math.abs(d) / 70) : 0;
+      p.v = (p.v + (to - p.a) * .09) * .86; p.a += p.v;
+      if (Math.abs(p.v) > .001 || Math.abs(to - p.a) > .002) busy = true; else p.a = to;
+      p.el.setAttribute('transform', p.i === 2 ? `translate(${(p.a * 9).toFixed(2)} 0)` : `rotate(${(p.a * bends[p.i]).toFixed(2)} ${p.x} ${p.y})`); }
+    going = busy ? requestAnimationFrame(blow) : 0; };
+  const stir = x => { px = x; if (!calm && !going) going = requestAnimationFrame(blow); };
+  const choose = i => { const r = shore.querySelector(`input[value="${i}"]`); if (!r.checked) { r.checked = true; pick(i); } };
+  halves.forEach((h, n) => { const over = e => { const b = h.getBoundingClientRect(), f = Math.min(.999, Math.max(0, (e.clientX - b.left) / b.width)); stir((n + f) * 600); choose(n * 5 + (f * 5 >> 0)); };
+    h.addEventListener('pointermove', over); h.addEventListener('pointerdown', over); });
+  ['pointerleave', 'pointercancel'].forEach(t => shore.addEventListener(t, e => e.pointerType === 'mouse' ? stir(null) : setTimeout(() => stir(null), 260)));
+  /* with the arrow keys, a short push stands in for the cursor */
+  shore.addEventListener('change', e => { const i = +e.target.value; pick(i); if (px === null) { stir(i * 120 + 60); setTimeout(() => stir(null), 260); } });
+  pick(+shore.querySelector(':checked').value);
   /* plants come up once, from the water to the high ground */
   if (!calm && shore.getBoundingClientRect().top > innerHeight) {
     shore.classList.add('bare');
