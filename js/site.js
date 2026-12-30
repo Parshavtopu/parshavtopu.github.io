@@ -180,15 +180,20 @@ ${tour}
     ['gwl-hotspots', 1189, 1681, 'Waterlogging', 'Where water collects', 'Places found by site survey, marked by how badly they are affected by waterlogging.', `${gmc} and site survey`, [['#DC0000', 'High'], ['#FAB9B9', 'Low'], ['#E6E100', 'Buildings']]],
     ['gwl-resilience', 1211, 855, 'Resilience', 'Water resilience', 'Five levels of water resilience across the city, with close-ups of three places, A, B and C.', `${gmc}`, [['#FF1E14', 'Very low'], ['#FF9B00', 'Low'], ['#FFFF00', 'Medium'], ['#78AA00', 'High'], ['#006400', 'Very high']]],
     ['cwin', 1148, 564, 'Dashboard', 'All together in the dashboard', 'The used water view of the live dashboard, where planners can switch layers on and off.', 'City Water Information Network, NIUA. Background map: © OpenStreetMap contributors']];
-  $('x-cwin').innerHTML = `<div class="wrap"><h3>Gwalior, map by map</h3><p class="lead">Each map answers one question about the city and its water. Pick one to see it large.</p>
+  $('x-cwin').innerHTML = `<div class="wrap"><h3>Gwalior, map by map</h3><p class="lead">Each map answers one question about the city and its water. Rest the mouse on a small map, or tap it, to see it large.</p>
 <div class="atlas" id="atlas" role="group" aria-label="Maps of Gwalior"><ul class="minis">${city.map(m => `<li><button type="button"><img src="img/${m[0]}-s.webp" width="360" height="240" loading="lazy" alt="">${m[3]}</button></li>`).join('')}</ul>
 <div class="plate"><img id="amap" loading="lazy" alt=""><button type="button"></button></div><div class="note" id="anote" aria-live="polite"></div></div></div>`;
   const im = $('amap'), big = im.nextElementSibling, picks = [...$('atlas').querySelectorAll('.minis button')];
-  const show = i => { const [f, w, h, , t, d, src, key, sum] = city[i];
+  let now = -1;
+  const show = async i => { if (i === now) return; const first = now < 0, [f, w, h, , t, d, src, key, sum] = city[i]; now = i;
+    picks.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+    /* map and note change together, once the picture is here */
+    if (!first) { const next = new Image(); next.src = `img/${f}.webp`; await next.decode().catch(() => {}); if (now !== i) return; }
     im.width = w; im.height = h; im.src = `img/${f}.webp`; im.alt = `Map of Gwalior: ${t}`; im.classList.toggle('tall', h > w); big.dataset.zoom = f; big.setAttribute('aria-label', `Enlarge: ${t}`);
-    $('anote').innerHTML = `<h4>${t}</h4><p>${d}</p>${key ? `<ul class="levels">${key.map(k => `<li><i style="background:${k[0]}"></i>${k[1]}</li>`).join('')}</ul>` : ''}${sum ? `<dl>${sum.map(k => `<div><dt>${k[0]}</dt><dd>${k[1]}</dd></div>`).join('')}</dl>` : ''}<p class="from">Data: ${src}.</p>`;
-    picks.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
-  picks.forEach((b, i) => { b.onclick = () => show(i); });
+    $('anote').innerHTML = `<h4>${t}</h4><p>${d}</p>${key ? `<ul class="levels">${key.map(k => `<li><i style="background:${k[0]}"></i>${k[1]}</li>`).join('')}</ul>` : ''}${sum ? `<dl>${sum.map(k => `<div><dt>${k[0]}</dt><dd>${k[1]}</dd></div>`).join('')}</dl>` : ''}<p class="from">Data: ${src}.</p>`; };
+  /* resting the mouse on a small map shows it. A mouse only passing on its way down to the large map does not */
+  let rest = 0; picks.forEach((b, i) => { b.onclick = () => { clearTimeout(rest); show(i); };
+    b.onpointerenter = e => { if (e.pointerType !== 'mouse') return; clearTimeout(rest); rest = setTimeout(show, 130, i); }; b.onpointerleave = () => clearTimeout(rest); });
   $('atlas').querySelector('.minis').addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], i = picks.indexOf(document.activeElement) + d; if (d && picks[i]) { e.preventDefault(); picks[i].focus(); show(i); } });
   show(0);
 }
@@ -249,8 +254,12 @@ if (!calm) {
 /* ---------- dashboard views ---------- */
 const V = [['water', '12', 'waterlogging areas', 'Built-up areas ranked by how often radar saw a signal after rain. Places to inspect, not confirmed flooding.'], ['homes', '108', 'slum settlements', 'Settlements by height above the nearest stream. Fifteen sit less than 2 m above it.'], ['save', '49', 'parks and grounds', 'Open ground that could hold about 1.7 lakh m³ of storm water at a depth of 30 cm.'], ['flood', '5', 'storm options', 'Change the rain, runoff and drain size, then replay the storm on the map.']];
 $('views').innerHTML = V.map((v, i) => `<label><input type="radio" name="v" value="${i}"${i ? '' : ' checked'}><b>${v[1]}</b>${v[2]}</label>`).join('');
-const setV = i => { $('vimg').src = `img/d_${V[i][0]}.webp`; $('vimg').alt = 'Dashboard view: ' + V[i][2]; $('vcap').textContent = V[i][3]; };
-$('views').addEventListener('change', e => setV(+e.target.value)); setV(0);
+const setV = (i, swap) => { const im = $('vimg'), old = swap && !calm && im.cloneNode();
+  im.src = `img/d_${V[i][0]}.webp`; im.alt = 'Dashboard view: ' + V[i][2]; $('vcap').textContent = V[i][3];
+  /* the last view stays on top until the next one has loaded, then it is wiped off */
+  if (old) { im.parentNode.querySelectorAll('.patch').forEach(p => p.remove()); old.removeAttribute('id'); old.alt = ''; old.className = 'patch'; im.after(old); const off = () => old.remove();
+    im.decode().then(() => old.animate({ clipPath: ['inset(0)', 'inset(0 0 0 100%)'] }, { duration: 600, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished).then(off, off); } };
+$('views').addEventListener('change', e => setV(+e.target.value, true)); setV(0);
 
 /* ---------- layer stack ---------- */
 const deck = $('deck'), sheets = [...deck.children], steps = [...document.querySelectorAll('.steps li')];
