@@ -299,3 +299,26 @@ thead th{font-size:15px;color:var(--soft);border-bottom:2px solid var(--ink)}th,
 @media(max-width:380px){.brand{font-size:19px}.bar nav{gap:0}.bar nav a{padding:0 8px;font-size:16px}.bar{padding:0 12px}.intro .btn{padding:0 13px}.key{gap:6px}.key label{font-size:13px;gap:5px}}
 @media(max-width:480px){.bar nav{gap:0}.bar nav a{padding:0 10px}#look{margin-left:6px}}
 @media(max-width:380px){.bar nav a{padding:0 8px}}
+
+/* ---------- vegetation classes ---------- */
+#x-vegetation{--leaf:#2F7A4B;--leaf2:#3F8F5C;--reed:#7C8F2E;--reed2:#98A646;--thistle:#A0448F;--soil:#C9B79C;--fish:#3E6C94;--fish2:#C46A3A;--bug:#2B3440;--wing:#7FA3C4;--moth:#E39A2D}
+[data-look=dark] #x-vegetation{--leaf:#5DAE7C;--leaf2:#4A9468;--reed:#B3C25A;--reed2:#93A345;--thistle:#D983C8;--soil:#4A3F33;--fish:#A9CBEA;--fish2:#F0A06C;--bug:#C9D0D8;--wing:#EAF2FA;--moth:#F2B75A}
+.shore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:36px;background:var(--band)}
+#x-vegetation .proof{margin-top:56px}.half{position:relative;container-type:inline-size;touch-action:pan-y}.half:before{content:"";display:block;padding-top:61.67%}
+.half canvas{position:absolute;inset:0;width:100%;height:100%}
+#x-vegetation .under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;margin-top:14px}#x-vegetation .under .small{margin:0;flex:1 1 280px}
+#still{min-height:44px;padding:0 18px;border:2px solid var(--ink);background:none;color:var(--ink);font:700 15px Lato,sans-serif;cursor:pointer}#still:hover{background:var(--ink);color:var(--onink)}
+.cols10{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.cols10 label{position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;cursor:pointer}
+.cols10 input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.cols10 b{min-width:30px;padding:2px 6px;text-align:center;font:700 18px/1.4 var(--head);background:var(--paper);color:var(--ink);transition:background .2s,color .2s}.cols10 .on b{background:var(--hot);color:var(--coal)}
+.cols10 label:has(:focus-visible){outline:3px solid var(--hot);outline-offset:-3px}
+/* the pointer: a label with a nib that touches the plants of the chosen class */
+.tag,.nib{position:absolute;left:0;bottom:0;opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.3,.7,.2,1),opacity .15s}
+.has .tag,.has .nib{opacity:1}
+.tag{--tagw:216px;box-sizing:border-box;width:var(--tagw);margin:0;padding:9px 14px 11px;background:var(--ink);color:var(--onink);font-size:15px;line-height:1.35;transform:translate(clamp(4px,calc(var(--x) - var(--tagw)/2),calc(100cqw - var(--tagw) - 4px)),calc(var(--y) - 15px))}
+.tag b{display:block;font:700 20px/1.25 var(--head)}
+.nib{width:0;height:0;margin-left:-9px;border:9px solid transparent;border-top:11px solid var(--ink);border-bottom:0;transform:translate(var(--x),calc(var(--y) - 5px))}
+@media(max-width:1240px){.half{padding-top:64px}}
+.proof{margin-bottom:0;align-items:center}.proof .maps3{grid-template-columns:minmax(0,1fr)}.proof h4{font:700 24px/1.2 var(--head);margin:0 0 8px}.proof p+h4{margin-top:28px}
+@media(max-width:700px){.shore{grid-template-columns:minmax(0,1fr);gap:4px;background:none}.half{background:var(--band)}}

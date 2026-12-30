@@ -9,6 +9,7 @@ Live at https://parshavtopu.github.io/. GitHub Pages serves the `main` branch as
 - `index.html`: page structure, opening screen, flood study, dashboard, contact
 - `js/site.js`: one plain script in a block. In order: project data (`jobs`, `detail`), layout plan SVG, report tables and maps, sea level slider, career route, test-design switch, dashboard views, scroll layer stack and top bar, light and dark switch, buttons, contour map with its side panel (`slice()` draws the ground profile)
 - `js/rain.js`: rain on the opening map. Works out one downhill neighbour per cell from the elevation, then moves the drops. Loaded before `site.js`
+- `js/marsh.js`: the moving drawing of the ten land cover classes: ground, plants in the wind, fish and insects, on one canvas per half. Loaded before `site.js`
 - `js/govern.js`: "Who governs what", the flowchart under the district plan. Offices and links are nested lists at the top, read off `img/hier.webp`. Columns are levels from 1100px up, an indented list for one sector below that. Loaded after `site.js`
 - `css/site.css`: tokens at the top, light in `:root` and dark in `[data-look=dark]`. Check every change in both. Breakpoints are 900px and 700px
 - `data/dem.png`: elevation. Height in metres = (red * 256 + green) / 2
