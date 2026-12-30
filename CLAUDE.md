@@ -7,7 +7,7 @@ Live at https://parshavtopu.github.io/. GitHub Pages serves the `main` branch as
 
 ## Where things are
 - `index.html`: page structure, opening screen, flood study, dashboard, contact
-- `js/site.js`: one plain script in a block. In order: project data (`jobs`, `detail`), layout plan SVG, report tables and maps, sea level slider, career route, test-design switch, bar chart growth, dashboard views, scroll layer stack and top bar, light and dark switch, buttons, contour map with its side panel (`slice()` draws the ground profile)
+- `js/site.js`: one plain script in a block. In order: project data (`jobs`, `detail`, and `info` for the i button that closes each project), layout plan SVG, report tables and maps, sea level slider, career route, test-design switch, bar chart growth, dashboard views, scroll layer stack and top bar, light and dark switch, buttons, contour map with its side panel (`slice()` draws the ground profile)
 - `js/rain.js`: rain on the opening map. Works out one downhill neighbour per cell from the elevation, then moves the drops. Loaded before `site.js`
 - `js/marsh.js`: the moving drawing of the ten land cover classes: ground, plants in the wind, fish and insects, on one canvas per half. Loaded before `site.js`
 - `js/govern.js`: "Who governs what", the flowchart under the district plan. Offices and links are nested lists at the top, read off `img/hier.webp`. Columns are levels from 1100px up, an indented list for one sector below that. Loaded after `site.js`
@@ -16,6 +16,7 @@ Live at https://parshavtopu.github.io/. GitHub Pages serves the `main` branch as
 - `data/dem.png`: elevation. Height in metres = (red * 256 + green) / 2
 - `data/hero.json`, `data/hotbox.json`: city outline, streams and places, as 0 to 1 positions on the opening map
 - `img/l1` to `l5`: the five map layers in the scroll stack, all in the same frame
+- `img/pad-*.webp`: eight close-ups for the vegetation carousel, each as a plain Sentinel-2 image and a `-marks` copy with the digitised areas of `img/vegmap.webp` on top. Both must keep the same frame, 300 by 200 pixels of that map. Places and notes are `spots` in `js/site.js`
 - `reports/`: PDFs linked from the site. `reports/arctic/` and `reports/tripura/` hold the page pictures, text and sections for the books. After changing a PDF, run `python3 tools/pages.py`, or the book will show the old pages
 - `DESIGN.md`: colours, type, spacing. Follow it, and update it when a decision changes
 
