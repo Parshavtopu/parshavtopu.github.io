@@ -306,7 +306,7 @@ thead th{font-size:15px;color:var(--soft);border-bottom:2px solid var(--ink)}th,
 .shore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:36px;background:var(--band)}
 #x-vegetation .proof{margin-top:56px}.half{position:relative;container-type:inline-size;touch-action:pan-y}.half:before{content:"";display:block;padding-top:61.67%}
 .half canvas{position:absolute;inset:0;width:100%;height:100%}
-.under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;margin-top:14px}.under .small{margin:0;flex:1 1 280px}
+#x-vegetation .under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;margin-top:14px}#x-vegetation .under .small{margin:0;flex:1 1 280px}
 #still{min-height:44px;padding:0 18px;border:2px solid var(--ink);background:none;color:var(--ink);font:700 15px Lato,sans-serif;cursor:pointer}#still:hover{background:var(--ink);color:var(--onink)}
 .cols10{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .cols10 label{position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;cursor:pointer}
