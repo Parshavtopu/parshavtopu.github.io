@@ -31,12 +31,15 @@ Scale: 14, 17, 20, 26, 36, 52, clamp to 104 for the name.
 **Side panel:** height at the pointer, a west to east slice of the ground, position, layers, rain. A column on the right above 900px, a sheet at the bottom below that. In the slice, the dashed line is the height at the pointer. All figures come from `data/dem.png`.
 Buttons are 48px high: solid ink or outlined. Focus is a 3px `hot` outline. Layer switches are real checkboxes. Images with fine detail open full size.
 
+**Flowchart (Who governs what):** levels run left to right, sectors top to bottom, the level names stay in view. One tint of the governance colour per level, darkest at the state. Tracing an office dims the rest and writes its line above the chart. Below 1100px it is an indented list, one sector at a time.
+
 ## Motion
 Contours draw once from low to high ground. Layers follow the scroll. All of it stops with "reduce motion".
 - **Theme switch:** the new theme opens as a circle from the switch. With "reduce motion" it changes at once.
 - **Buttons:** water rises on hover, a ring spreads from the click like a drop on the map, the button gives a little when pressed. Icons move the way the link goes: down the page, or out of the site. Pictures that open full size carry a plus.
 - **Rain:** off until the visitor presses the button. Drops take the downhill path from the elevation data, and a line gets wider as more drops share it. With "reduce motion" the button shows a still picture of the same paths.
 - **Layout plan:** builds up once, in about 4 seconds: river, roads, zones, buildings. It finishes at once if someone tabs into it.
+- **Flowchart:** each sector is drawn once as it comes into view, from the state towards the block. A traced line gets an orange pulse that runs down it three times. With "reduce motion" the whole chart is simply there.
 - **Route:** both lines are drawn by the scroll, over a pale track that is always visible.
 - **Sea level:** the slider stops only at the four heights in the report. Figures change at once and never count through values that are not in the report. One dot is one million people.
 
