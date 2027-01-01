@@ -31,7 +31,7 @@ Scale: 14, 17, 20, 26, 36, 52, clamp to 104 for the name.
 **Side panel:** height at the pointer, a west to east slice of the ground, position, layers, rain. A column on the right above 900px, a sheet at the bottom below that. In the slice, the dashed line is the height at the pointer. All figures come from `data/dem.png`.
 Buttons are 48px high: solid ink or outlined. Focus is a 3px `hot` outline. Layer switches are real checkboxes. Images with fine detail open full size.
 
-**Flowchart (Who governs what):** levels run left to right, sectors top to bottom, the level names stay in view. One tint of the governance colour per level, darkest at the state. Resting the mouse on a sector button shows that sector, a click or the arrow keys do the same. Tracing an office dims the rest and writes its line above the chart. Below 1100px it is an indented list, one sector at a time.
+**Flowchart (Who governs what):** everything shows at once, with nothing to pick or open. It reads from top to bottom: the state government, then six rows of sectors, each with one band per level and arrows between the offices. One tint of the governance colour per level, darkest at the state. Resting the mouse on an office marks its line in the accent colour, as an extra only. On tablets and phones the sectors run straight down, in two columns or one, and each office names its level.
 
 **Books (the two reports):** the cover on the project is the closed book. It opens in place, on a desk in the project's pale tint, filling the screen under the top bar. Two pages side by side from 820px when the desk is wider than tall, one page otherwise. Paper stays white in both themes. Soft shade is allowed here only: at the fold and under a turning leaf. The PDF link stays beside the button.
 
@@ -41,7 +41,7 @@ Contours draw once from low to high ground. Layers follow the scroll. All of it 
 - **Buttons:** water rises on hover, a ring spreads from the click like a drop on the map, the button gives a little when pressed. Icons move the way the link goes: down the page, or out of the site. Pictures that open full size carry a plus.
 - **Rain:** off until the visitor presses the button. Drops take the downhill path from the elevation data, and a line gets wider as more drops share it. With "reduce motion" the button shows a still picture of the same paths.
 - **Layout plan:** builds up once, in about 4 seconds: river, roads, zones, buildings. It finishes at once if someone tabs into it.
-- **Flowchart:** each sector is drawn once as it comes into view, from the state towards the block. A traced line gets an orange pulse that runs down it three times. With "reduce motion" the whole chart is simply there.
+- **Flowchart:** each row is drawn once as it comes into view, from the state down: a line, then the office it reaches. With "reduce motion" the whole chart is simply there.
 - **Bar charts:** bars grow from the axis once, one after the other, when the chart comes into view. The figures beside them are there from the start and never count up.
 - **Books:** the cover travels to the desk and opens, and flies back on close. A leaf bends as it turns and follows the finger or mouse when dragged; the edges of the book show how much is left. A jump turns one leaf. With "reduce motion" pages change at once.
 - **Route:** both lines are drawn by the scroll, over a pale track that is always visible.
