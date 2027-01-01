@@ -140,8 +140,9 @@ dialog .btn{position:absolute;right:12px;top:12px;z-index:2}.pan{overflow:auto;h
 .btn:focus-visible:before{transform:translate(48px,0)}.btn:focus-visible{color:var(--over)}
 @media(hover:hover){.btn:hover{color:var(--over)}.btn:hover:before,#k-rain:not(:disabled):hover:before{transform:translate(48px,0)}}
 .btn:active,#k-rain:active{transform:scale(.96)}
-.btn.down:after,.btn.out:after,.btn.done:after{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;transition:transform .25s}
+.btn.down:after,.btn.out:after,.btn.cv:after,.btn.done:after{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;transition:transform .25s}
 .down{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='2.2'%3E%3Cpath d='M9 2v13M3.500 9.500 9 15l5.500-5.500'/%3E%3C/svg%3E")}
+.cv{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.8'%3E%3Cpath d='M3.500 1.500h7l4 4v11h-11zM6 8.500h6M6 12h6'/%3E%3C/svg%3E")}
 .out{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='2.2'%3E%3Cpath d='M4 14 14 4M6 4h8v8'/%3E%3C/svg%3E")}
 .done{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='2.6'%3E%3Cpath d='M2.500 9.500 7 14l8.500-9.500'/%3E%3C/svg%3E")}
 .btn.done:after{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(0)}}
@@ -419,3 +420,7 @@ thead th{font-size:15px;color:var(--soft);border-bottom:2px solid var(--ink)}th,
 .note .levels li{display:flex;align-items:center;gap:12px}.levels i{width:28px;height:18px;box-shadow:0 0 0 1px var(--street)}
 @media(min-width:901px){.atlas .note{position:sticky;top:96px}}
 @media(max-width:900px){.atlas{grid-template-columns:minmax(0,1fr)}.minis{display:flex;overflow-x:auto;padding-bottom:8px}.minis li{flex:0 0 132px}.plate{padding:8px}}
+/* three buttons on one line in the opening screen */
+.intro .acts{flex-wrap:nowrap;width:max-content;gap:8px}.intro .btn{padding:0 16px;white-space:nowrap}
+@media(max-width:700px){.intro .acts{gap:6px}.intro .btn{padding:0 12px;font-size:15px}.intro .btn:after{display:none}}
+@media(max-width:380px){.intro .btn{padding:0 10px;font-size:14px}}
