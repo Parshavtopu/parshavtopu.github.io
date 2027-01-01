@@ -102,49 +102,70 @@ document.documentElement.dataset.look = (() => { try { const s = localStorage.ge
     <div><dt>Status</dt><dd>Work in progress since July 2026. Results may change.</dd></div>
   </dl>
   <div class="stack wrap" id="stack">
-    <div class="stage" aria-hidden="true">
-      <div class="deck" id="deck">
+    <div class="stage">
+      <div class="deck" id="deck" aria-hidden="true">
         <img src="img/l1_terrain.webp" alt="" width="900" height="1119">
-        <img src="img/l2_water.webp" alt="" width="900" height="1119">
-        <img src="img/l3_buildings.webp" alt="" width="900" height="1119">
-        <img src="img/l4_radar.webp" alt="" width="900" height="1119">
-        <img src="img/l5_risk.webp" alt="" width="900" height="1119">
+        <img src="img/l_wet.webp" alt="" width="900" height="1119" loading="lazy">
+        <img src="img/l2_water.webp" alt="" width="900" height="1119" loading="lazy">
+        <img src="img/l_density.webp" alt="" width="900" height="1119" loading="lazy">
+        <img src="img/l_rain.webp" alt="" width="900" height="1119" loading="lazy">
+        <img src="img/l3_buildings.webp" alt="" width="900" height="1119" loading="lazy">
+        <img src="img/l_built.webp" alt="" width="900" height="1119" loading="lazy">
+        <img src="img/l_crop.webp" alt="" width="900" height="1119" loading="lazy">
+        <img src="img/l4_radar.webp" alt="" width="900" height="1119" loading="lazy">
+        <img src="img/l_hot.webp" alt="" width="900" height="1119" loading="lazy">
+        <img src="img/l_score.webp" alt="" width="900" height="1119" loading="lazy">
+        <img src="img/l5_risk.webp" alt="" width="900" height="1119" loading="lazy">
       </div>
+      <button type="button" class="tilt" id="tilt" aria-pressed="false">Flat map</button>
     </div>
+    <nav class="rail" id="rail" aria-label="Map layers"></nav>
     <ol class="steps">
-      <li><h3>Start with the ground</h3><p>Elevation from SRTM gives slope, curvature and how water would gather. The city falls from the Himalayan foothills to a flat valley floor.</p></li>
-      <li><h3>Trace the water</h3><p>Streams are drawn from the terrain and set beside the mapped storm drains. The Bindal and the Rispana run south through the city.</p></li>
-      <li><h3>Add the city</h3><p>Dark cells are densely built. Built-up ground had the strongest effect on the XGBoost model, ahead of elevation and rainfall.</p></li>
-      <li><h3>Look after the rain</h3><p>Sentinel-1 radar sees through monsoon cloud. Darker spots were flagged after more of eight heavy rains between 2020 and 2025.</p></li>
-      <li><h3>Read the risk</h3><p>Radar flags and terrain combine into a five-level map. High-risk belts follow the two rivers and the low ground around Majra, Indira Nagar and Clement Town.</p></li>
+      <li data-name="Elevation" data-group="Ground"><h3>Start with the ground</h3><p>Dehradun falls from the Himalayan foothills to a flat valley floor. Water follows that slope, so elevation comes first.</p><p class="lay"><i style="background:linear-gradient(90deg,#D5D9BE,#CDBB93,#9A7245,#4E3118)"></i><span>586 m</span><span>1,170 m</span></p><p class="use" style="--p:16.4"><i></i><span><b>16.4%</b> of the influence on the XGBoost model</span></p></li>
+      <li data-name="Wetness index"><h3>Find where water would gather</h3><p>The wetness index compares how much land drains through a spot with how steep it is. Flat ground with a lot of land above it stays wet.</p><p class="lay"><i style="background:linear-gradient(90deg,#F4F0E2,#CFE3D6,#6FB7B7,#1F7F8C,#0B4A5C)"></i><span>Drier</span><span>Wetter</span></p><p class="use" style="--p:1.9"><i></i><span><b>1.9%</b> of the influence on the XGBoost model</span></p></li>
+      <li data-name="Streams" data-group="Water"><h3>Trace the streams</h3><p>Streams are drawn from the terrain and set beside the mapped storm drains. The Bindal and the Rispana run south through the city. The models read the distance to the nearest stream.</p><p class="use" style="--p:5.3"><i></i><span><b>5.3%</b> of the influence on the XGBoost model</span></p></li>
+      <li data-name="Drainage density"><h3>Count the streams nearby</h3><p>Each cell gets the length of stream within 1 km of it. Dark ground has many channels close together.</p><p class="lay"><i style="background:linear-gradient(90deg,#EAF2FA,#A9CDEE,#4C93D6,#0563C1,#0A3566)"></i><span>0.3 km per km²</span><span>2.6 km per km²</span></p><p class="use" style="--p:11.3"><i></i><span><b>11.3%</b> of the influence on the XGBoost model</span></p></li>
+      <li data-name="Rainfall"><h3>Add the monsoon</h3><p>Hills get more rain anyway. This layer takes that effect out of the June to September rain and keeps what is left. It is coarse: only 12 satellite rainfall cells touch the city.</p><p class="lay"><i style="background:linear-gradient(90deg,#A4632A,#E2BE8E,#EFEFEA,#8FC3C0,#17716F)"></i><span>Less than expected</span><span>More than expected</span></p><p class="use" style="--p:13.8"><i></i><span><b>13.8%</b> of the influence on the XGBoost model</span></p></li>
+      <li data-name="Buildings" data-group="City"><h3>Add the city</h3><p>Dark cells are densely built. This layer shows where the buildings stand. The models read the next one instead.</p><p class="lay"><i style="background:linear-gradient(90deg,#F1F2F4,#9AA3AE,#3B4656)"></i><span>Open</span><span>Densely built</span></p></li>
+      <li data-name="Built-up index"><h3>See how hard the surface is</h3><p>A Sentinel-2 satellite image separates concrete and bare ground from plants. It had the strongest effect on the XGBoost model, ahead of elevation and rainfall.</p><p class="lay"><i style="background:linear-gradient(90deg,#E8EDE3,#DCD5CF,#B49AA9,#7B5C8C,#3E2C5E)"></i><span>Green</span><span>Built-up</span></p><p class="use" style="--p:29.7"><i></i><span><b>29.7%</b> of the influence on the XGBoost model</span></p></li>
+      <li data-name="Farmland"><h3>Mark the farmland</h3><p>Fields remain at the edges of the city. The layer gives the share of each cell that is cropland.</p><p class="lay"><i style="background:linear-gradient(90deg,#EEF0E6,#9CC77A,#2F7A4B)"></i><span>None</span><span>All cropland</span></p><p class="use" style="--p:3.5"><i></i><span><b>3.5%</b> of the influence on the XGBoost model</span></p></li>
+      <li data-name="Radar flags" data-group="After the rain"><h3>Look after the rain</h3><p>Sentinel-1 radar sees through monsoon cloud. Darker spots were flagged after more of eight heavy rains between 2020 and 2025.</p><p class="lay"><i style="background:linear-gradient(90deg,#F4F4F8,#FCD98A,#E8852B,#8E1B0C)"></i><span>Never flagged</span><span>Flagged most often</span></p><p class="use no">Never given to the models. It is what they are asked to find.</p></li>
+      <li data-name="Hotspots"><h3>Group the flags into hotspots</h3><p>Red cells sit in clusters that radar flagged often. Grey cells sit in clusters flagged less often, which does not mean they stayed dry. These 11,579 cells are what the models learn to tell apart.</p><p class="lay"><i style="background:linear-gradient(90deg,#8A97A6 0% 50%,#C43A1E 50% 100%)"></i><span>Flagged less often</span><span>Hotspot</span></p><p class="use no">Never given to the models. It is what they are asked to find.</p></li>
+      <li data-name="Model score" data-group="Result"><h3>Let the model fill in the rest</h3><p>XGBoost compares the layers with the hotspots and scores every cell in the city. The score ranks places. It is not a flood probability.</p><p class="lay"><i style="background:linear-gradient(90deg,#F4F8FB,#A9CFE6,#3F8FC4,#0563C1,#10213D)"></i><span>Lower score</span><span>Higher score</span></p></li>
+      <li data-name="Flood risk"><h3>Read the risk</h3><p>Radar flags and terrain combine into a five-level map. High-risk belts follow the two rivers and the low ground around Majra, Indira Nagar and Clement Town.</p><p class="lay"><i style="background:linear-gradient(90deg,#DCE9DA 0% 20%,#BCD28A 20% 40%,#F2CE45 40% 60%,#EE8A2E 60% 80%,#D63A22 80% 100%)"></i><span>Lowest</span><span>Highest</span></p></li>
     </ol>
   </div>
+  <p class="wrap rest">Influence is the mean absolute SHAP value of each layer in the XGBoost model, as a share of the total. Distance to roads, local height and ground curvature make up the other 18.1%.</p>
 
   <div class="wrap near">
     <figure><img src="img/build.webp" width="1300" height="1607" loading="lazy" alt="Flood risk by building in Dehradun, with close-ups of two riverside neighbourhoods"><button type="button" data-zoom="build" aria-label="Enlarge: Flood risk by building"></button></figure>
-    <div><h3>Down to the building</h3><p>Laid over building footprints, the map stops being abstract. The two close-ups show dense riverside blocks where most roofs fall in the highest class.</p><p>It is a guide to where to look first. When I checked the model maps against 32 reported waterlogging places, they did only slightly better than chance.</p></div>
+    <div><h3>Down to the building</h3><p>Laid over building footprints, the map stops being abstract. The two close-ups show dense riverside blocks where most roofs fall in the highest class.</p><p>It is a guide to where to look first. When I checked the model maps against 32 reported waterlogging places, they were not clearly better than chance.</p></div>
   </div>
 
   <div class="wrap test">
-    <div>
+    <div class="ask">
       <h3>Then I moved the test cells</h3>
-      <p>Flood cells sit in clusters. If test cells lie beside training cells, a model can score well by copying its neighbours. Change the test and watch the score.</p>
-      <div class="seg" role="radiogroup" aria-label="Test design" id="seg">
-        <label><input type="radio" name="t" value="0" checked>Random split</label>
-        <label><input type="radio" name="t" value="1">2 km blocks</label>
-        <label><input type="radio" name="t" value="2">Blocks + 500 m gap</label>
-      </div>
-      <div class="bars" aria-live="polite">
-        <p><span>Real layers</span><i id="b1"></i><b id="v1">0.998</b></p>
-        <p class="fake"><span>Made-up layers</span><i id="b2"></i><b id="v2">0.999</b></p>
-        <p class="ax"><span></span><em>0.5 is chance</em><em>1.0</em></p>
-      </div>
-      <p class="say" id="say"></p>
+      <p>Flood cells sit in clusters. Pick test cells at random and most of them lie beside a training cell, so a model can score well by copying its neighbours. Here whole 2 km blocks are held back instead. Widen the empty ring around them and watch the score.</p>
+      <fieldset class="seg" id="seg">
+        <legend>Empty ring around the test cells</legend>
+        <label><input type="radio" name="t" value="0" checked>None</label>
+        <label><input type="radio" name="t" value="200">200 m</label>
+        <label><input type="radio" name="t" value="500">500 m</label>
+        <label><input type="radio" name="t" value="800">800 m</label>
+        <label><input type="radio" name="t" value="1000">1 km</label>
+      </fieldset>
+      <div class="curve" id="curve"></div>
+      <div class="now" id="now"></div>
+      <p class="say" id="say" aria-live="polite"></p>
     </div>
     <figure>
-      <img id="timg" src="img/t_random.webp" alt="Map of training and test cells in Dehradun" width="600" height="760">
-      <figcaption><i style="--c:var(--water)"></i>Training cells <i style="--c:var(--hot)"></i>Test cells <i style="--c:#BDCAD6"></i>Left out. One of five folds is shown; scores are for all five.</figcaption>
+      <canvas id="cells" width="852" height="1110" role="img" aria-label="Map of training and test cells in Dehradun"></canvas>
+      <figcaption><i style="--c:var(--hot)"></i>Test cells <i style="--c:var(--water)"></i>Training cells <i style="--c:#AEBBC8"></i>Dropped <i style="--c:#F7D9CE"></i>Ring<br>One of five folds is shown. Scores are for all five.</figcaption>
     </figure>
+  </div>
+  <div class="wrap check">
+    <p>I ran the same test on made-up layers that have no link to flooding. On 2 km blocks they still scored <b>0.651</b>. With a 500 m ring they fell to <b>0.507</b>, which is chance. The real layers keep a modest signal there, and that is the honest score.</p>
+    <details><summary>All scores as a table</summary><div id="scores" tabindex="0" role="region" aria-label="All scores"></div></details>
   </div>
   <dl class="wrap figs">
     <div><dt>labelled cells</dt><dd>11,579</dd></div>
@@ -210,6 +231,7 @@ document.documentElement.dataset.look = (() => { try { const s = localStorage.ge
 <script src="js/rain.js"></script>
 <script src="js/marsh.js"></script>
 <script src="js/site.js"></script>
+<script src="js/flood.js"></script>
 <script src="js/govern.js"></script>
 <script src="js/book.js"></script>
 <script src="js/pictures.js"></script>

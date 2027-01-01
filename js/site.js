@@ -24,9 +24,9 @@ const detail = {
 
 /* the i at the end of every project: sources, how the data was used, what to keep in mind. Only what the reports and dashboard state */
 const info = {
-  hotspots: { s: ['Radar: Copernicus Sentinel-1, read in Google Earth Engine. Contains modified Copernicus Sentinel data', 'Elevation: SRTM 1 arc-second', 'Rainfall: CHIRPS', 'Building cover: Google Open Buildings V3. Footprints on the risk by building map: Microsoft', 'Maps and charts: Parshav Topu'],
+  hotspots: { s: ['Radar: Copernicus Sentinel-1, read in Google Earth Engine. Contains modified Copernicus Sentinel data', 'Elevation: SRTM 1 arc-second', 'Rainfall: CHIRPS v3, June to September, 2020 to 2026', 'Built-up index: Copernicus Sentinel-2, 18 May 2026', 'Farmland: ESA WorldCover 2021', 'Building cover: Google Open Buildings V3. Footprints on the risk by building map: Microsoft', 'Maps and charts: Parshav Topu'],
     u: ['19 layers were put on one grid of 29.5 m cells. Ten were used in the final models', 'Radar images from before and after heavy rain gave the 11,579 labelled cells', 'The 32 reported waterlogging places were kept for checking the maps'],
-    d: ['The article is in preparation. Results may change', 'A radar flag is not a confirmed flood. Buildings, parked lorries and trains can give the same signal', 'Scores are relative. They are not flood probabilities'] },
+    d: ['The article is in preparation. Results may change', 'A radar flag is not a confirmed flood. Buildings, parked lorries and trains can give the same signal', 'Scores are relative. They are not flood probabilities', 'The labelled cells cover 14% of the city. Scores elsewhere are estimates', 'The built-up index comes from one image, taken after most of the flood dates'] },
   dashboard: { s: ['Maps: Parshav Topu, made from the data below', 'Elevation, slope and streams: SRTM 1 arc-second', 'Rainfall: CHIRPS v3.0, 1998 to 2025', 'Waterlogging signal: Copernicus Sentinel-1. Contains modified Copernicus Sentinel data', 'Buildings: Google Open Buildings V3', 'Parks and water tanks: © OpenStreetMap contributors (ODbL), through Overture Maps', 'Wards, storm drains, tube wells and rivers: Dehradun Smart City', 'Slum settlements: site visits and the City Development Plan, 2007', 'Background maps: OpenStreetMap contributors, drawn by CARTO. Satellite pictures: Esri'],
     u: ['Eight heavy rains between 2020 and 2025 were compared with dry days to rank waterlogging areas', 'Storm storage assumes water 30 cm deep in each park', '<a href="https://parshavtopu.github.io/Dehradun-Dashboard/sources.html">Source and limits of every layer</a>'],
     d: ['Storm simulations are not calibrated. Use long station records from IMD before any design work', 'Ranked areas are places to inspect, not confirmed waterlogging', 'Building setbacks come from a proposed plan. Check the final notified plan'] },
@@ -237,18 +237,10 @@ function ride() {
 }
 if (!calm) { track.classList.add('ride'); addEventListener('scroll', ride, { passive: true }); new ResizeObserver(ride).observe($('line')); ride(); }
 
-/* ---------- test design ---------- */
-const T = [
-  ['t_random', .998, .999, 'Nearly perfect. But layers with no link to flooding score just as well, so this test proves very little.'],
-  ['t_block', .820, .651, 'Whole blocks of the city are held back. The score drops, and the made-up layers start to fall away.'],
-  ['t_gap', .659, .507, 'With a 500 m gap, the made-up layers fall to chance. The real layers keep a modest signal. That is the honest score.']];
-const setT = i => { const t = T[i], w = v => (v - .5) / .5 * 100 + '%'; $('timg').src = `img/${t[0]}.webp`; $('b1').style.setProperty('--w', w(t[1])); $('b2').style.setProperty('--w', w(t[2])); $('v1').textContent = t[1].toFixed(3); $('v2').textContent = t[2].toFixed(3); $('say').textContent = t[3]; };
-$('seg').addEventListener('change', e => setT(+e.target.value)); setT(+($('seg').querySelector(':checked')?.value || 0));
-
 /* ---------- bar charts grow from zero, once, when they come into view. The figures beside them never change ---------- */
 if (!calm) {
   const grow = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; grow.unobserve(e.target); e.target.classList.replace('flat0', 'grow'); }), { threshold: .35 });
-  document.querySelectorAll('.hb,.bars').forEach(c => { c.querySelectorAll('i').forEach((b, n) => b.style.setProperty('--n', n)); c.classList.add('flat0'); grow.observe(c); });
+  document.querySelectorAll('.hb').forEach(c => { c.querySelectorAll('i').forEach((b, n) => b.style.setProperty('--n', n)); c.classList.add('flat0'); grow.observe(c); });
 }
 
 /* ---------- dashboard views ---------- */
@@ -261,9 +253,15 @@ const setV = (i, swap) => { const im = $('vimg'), old = swap && !calm && im.clon
     im.decode().then(() => old.animate({ clipPath: ['inset(0)', 'inset(0 0 0 100%)'] }, { duration: 600, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished).then(off, off); } };
 $('views').addEventListener('change', e => setV(+e.target.value, true)); setV(0);
 
-/* ---------- layer stack ---------- */
-const deck = $('deck'), sheets = [...deck.children], steps = [...document.querySelectorAll('.steps li')];
+/* ---------- layer stack: one sheet and one row in the list per step. To add a layer, add a picture and a step in index.html ---------- */
+const deck = $('deck'), sheets = [...deck.children], steps = [...document.querySelectorAll('.steps li')], tilt = $('tilt');
 sheets.forEach((s, i) => s.style.setProperty('--i', i));
+$('rail').innerHTML = steps.map((s, i) => `${s.dataset.group ? `<b>${s.dataset.group}</b>` : ''}<button type="button" aria-label="${i + 1}. ${s.dataset.name}"><span>${s.dataset.name}</span></button>`).join('');
+const rows = [...document.querySelectorAll('#rail button')];
+/* a row in the list scrolls to its step */
+rows.forEach((r, i) => r.onclick = () => scrollTo({ top: scrollY + steps[i].getBoundingClientRect().top - innerHeight * (innerWidth > 900 ? .28 : .57), behavior: calm ? 'auto' : 'smooth' }));
+/* the last map turns flat by itself. Once the button is used, it decides for the whole stack */
+let lay = null; tilt.onclick = () => { lay = !deck.classList.contains('flat'); onScroll(); };
 const hero = document.querySelector('.hero'), navs = [...document.querySelectorAll('.bar nav a')];
 /* section on the page, and the link in the top bar that it belongs to */
 const places = [['plan', '#plan'], ['hotspots', '#hotspots'], ['dashboard', '#plan'], ['route', '#route'], ['contact', '#contact']];
@@ -273,8 +271,11 @@ function onScroll() {
   navs.forEach(n => n.getAttribute('href') === here ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current'));
   const mid = innerHeight * (innerWidth > 900 ? .55 : .9); let k = 0;
   steps.forEach((s, i) => { if (s.getBoundingClientRect().top < mid) k = i; });
-  steps.forEach((s, i) => s.classList.toggle('on', i === k)); sheets.forEach((s, i) => s.classList.toggle('up', i > k));
-  deck.classList.toggle('flat', k === 4 && steps[4].getBoundingClientRect().top < innerHeight * (innerWidth > 900 ? .2 : .85));
+  steps.forEach((s, i) => s.classList.toggle('on', i === k)); deck.style.setProperty('--k', k);
+  sheets.forEach((s, i) => { s.classList.toggle('up', i > k); s.classList.toggle('cur', i === k); });
+  rows.forEach((r, i) => { r.classList.toggle('in', i <= k); i === k ? r.setAttribute('aria-current', 'step') : r.removeAttribute('aria-current'); });
+  const end = k === steps.length - 1 && steps[k].getBoundingClientRect().top < innerHeight * (innerWidth > 900 ? .3 : .7), flat = lay ?? end;
+  deck.classList.toggle('flat', flat); tilt.setAttribute('aria-pressed', flat);
 }
 addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
 
