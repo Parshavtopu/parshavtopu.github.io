@@ -1,6 +1,6 @@
 {
-/* Who governs what: the district plan's chart of offices, redrawn from img/hier.webp as a flowchart that reads top to bottom.
-   Everything shows at once: six rows of sectors, and in each row one band per level. Each office is [name, level, offices under it, key]. Level: 0 sector, 1 state, 2 division, 3 region, 4 district, 5 city, 6 block.
+/* Who governs what: the district plan's chart of offices, redrawn from img/hier.webp.
+   Each office is [name, level, offices under it, key]. Level: 0 sector, 1 state, 2 division, 3 region, 4 district, 5 city, 6 block.
    Links follow the chart as drawn. Only typing slips and cut-off words are repaired. */
 const levels = ['Sector', 'State', 'Division', 'Region', 'District', 'City', 'Block'];
 const pair = (a, b = a) => [a, 1, [[b, 4]]];
@@ -62,103 +62,131 @@ const sectors = [
 ];
 /* offices that answer to a second one as well */
 const also = [['energy', 'pollution'], ['sansthan', 'peyjal'], ['social', 'minority']];
-/* which sectors stand side by side. Nine offices fit across. Energy stays beside the environment because they share an office */
-const plan = [
-  ['Water and sanitation', 'Solid waste'],
-  ['Energy', 'Environment and disaster management', 'Tourism', 'Transport', 'Health'],
-  ['Housing and development', 'Industry'],
-  ['Village development', 'Education', 'Communications and security'],
-  ['Public welfare', 'Economy', 'Banking'],
-  ['Agriculture']];
-const ACROSS = 9;
 
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, home = document.getElementById('x-district'), all = [], key = {};
-const grow = (a, up) => { const n = { t: a[0], l: a[1], up, extra: [], id: all.length }; all.push(n); if (a[3]) key[a[3]] = n; n.kids = (a[2] || []).map(k => grow(k, n)); return n; };
-const tops = Object.fromEntries(sectors.map(s => [s[0], grow(s, null)])), loose = key.loose;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, wide = matchMedia('(min-width:1100px)');
+const home = document.getElementById('x-district'), all = [], key = {};
+const grow = (a, up, band) => { const n = { t: a[0], l: a[1], up, band, extra: [], deep: up ? up.deep + 1 : 0, id: all.length }; all.push(n); if (a[3]) key[a[3]] = n; n.kids = (a[2] || []).map(k => grow(k, n, band)); return n; };
+const tops = sectors.map((s, i) => grow(s, null, i)), loose = key.loose;
 also.forEach(([a, b]) => key[b].extra.push(key[a]));
-/* a long line of offices inside one level runs sideways instead of down */
-const line = n => { const a = [n]; while (a.at(-1).kids.length === 1 && a.at(-1).kids[0].l === n.l) a.push(a.at(-1).kids[0]); return a; };
-const gram = all.find(n => n.t === 'Block Panchayat'), house = tops['Housing and development'];
+const own = n => n !== loose;
+const item = n => `<li${n.up && n.up.kids.length > 1 ? ' class="fork"' : ''}>${own(n) ? `<button type="button" class="of l${n.l}${n.up ? '' : ' top'}" data-n="${n.id}" tabindex="-1">${n.t}<small>${levels[n.l]}${n.extra.map(m => ', also under ' + m.t).join('')}</small></button>` : `<span class="of loose" data-n="${n.id}">${n.t}</span>`}${n.kids.length ? `<ul>${n.kids.map(item).join('')}</ul>` : ''}</li>`;
+home.innerHTML = `<div class="wrap"><h3>Who governs what</h3><p class="lead">Each sector has its own chain of offices. Follow one from the state government down to the block.</p>
+<div class="picks" role="radiogroup" aria-label="Sector">${['All sectors', ...tops.filter(own).map(n => n.t)].map((t, i) => `<label><input type="radio" name="sec" value="${i - 1}"${i ? '' : ' checked'}>${t}</label>`).join('')}</div>
+<p class="pick1"><label for="sec1">Sector</label><select id="sec1">${tops.filter(own).map((n, i) => `<option value="${i}">${n.t}</option>`).join('')}<option value="-1">All sectors</option></select></p>
+<div class="gov"><div class="govtop"><p class="crumb" id="crumb" aria-live="polite"></p><div class="cols7" aria-hidden="true">${levels.map((l, i) => `<b class="h${i}">${l}</b>`).join('')}</div></div>
+<div class="chart" id="gov"><p class="root">Government of Uttarakhand</p><svg aria-hidden="true"></svg>${tops.map((n, i) => `<ul class="sec${own(n) ? '' : ' off'}" data-b="${i}">${item(n)}</ul>`).join('')}</div></div>
+<p class="small">Redrawn from the 2023 group chart for Udham Singh Nagar. Office names and links are as on that chart.</p></div>`;
 
-const item = n => `<li><span class="of l${n.l}${n.up ? '' : ' top'}" data-n="${n.id}">${n.t}<small> ${levels[n.l]}${n.extra.map(m => ', also under ' + m.t).join('')}</small></span>${n.kids.length ? `<ul>${n.kids.map(item).join('')}</ul>` : ''}</li>`;
-const free = `<li class="free"><small>No link on the chart:</small><ul>${line(loose.kids[0]).map(n => `<li><span class="of loose" data-n="${n.id}">${n.t}</span></li>`).join('')}</ul></li>`;
-home.innerHTML = `<div class="wrap"><h3>Who governs what</h3><p class="lead">Every sector has its own line of offices, from the state government down to the block. Follow the arrows from top to bottom.</p>
-<div class="chart" id="gov"><p class="root">Government of Uttarakhand</p>${plan.map(r => `<div class="row"><div class="gsheet"><div class="bands" aria-hidden="true"></div><svg aria-hidden="true"></svg><ul>${r.map(t => item(tops[t])).join('')}${r.includes(house.t) ? free : ''}</ul></div></div>`).join('')}</div>
-<p class="small">Redrawn from the 2023 group chart for Udham Singh Nagar. Office names and links are as on that chart. Dashed offices have no link there.</p></div>`;
-const chart = document.getElementById('gov'), rows = [...chart.querySelectorAll('.row')];
+const chart = document.getElementById('gov'), svg = chart.querySelector('svg'), crumb = document.getElementById('crumb'), root = chart.querySelector('.root');
+const bands = [...chart.querySelectorAll('.sec')], radios = [...home.querySelectorAll('.picks input')], sel = document.getElementById('sec1');
 all.forEach(n => n.el = chart.querySelector(`[data-n="${n.id}"]`));
+const hint = 'Point at a sector to see its chart, then at an office to trace its line.';
+let links = [], only = -1, held = null, drawn = new Set();
 
-/* ---------- layout: columns come from the offices below, bands from the level ---------- */
-const SIDE = 76, TOP = 34, GAP = 38, HEAD = 15, LEAST = 960;
-/* offices drawn beside their parent, not under it */
-const beside = k => k.up && k.l === 0;
-const size = n => n.cols = n === gram ? 1 : Math.max(1, n.kids.reduce((t, k) => t + size(k), 0));
-function place(n, c, sub) {
-  n.sub = sub; const low = n.kids.filter(k => !beside(k)), wide = low.reduce((t, k) => t + k.cols, 0) || 1; n.c = c + wide / 2;
-  if (n === gram) return; // placed by snake()
-  let x = c; low.forEach(k => { place(k, x, k.l === n.l ? sub + 1 : 0); x += k.cols; });
-  n.kids.filter(beside).forEach(k => { place(k, x, sub); x += k.cols; });
-}
-/* the village line runs to the left under the city offices, turns, and comes back */
-function snake() { line(gram).forEach((n, i) => { const last = gram.c; n.sub = i < 4 ? 0 : 1; n.c = i < 4 ? last - i : last - 3 + i - 4; n.turn = i; }); }
-
+/* ---------- layout: levels are columns, sectors are rows ---------- */
+const GAP = 10, MID = 18, IN = 18;
 function lay() {
-  const W = chart.clientWidth, cw = (W - SIDE) / ACROSS, w = cw - 12, narrow = W < LEAST;
-  home.classList.toggle('gtree', narrow);
-  /* narrow screens: the same nesting, drawn downwards by the styles */
-  if (narrow) return rows.forEach(row => { row.links = []; row.querySelectorAll('.gsheet, .of').forEach(e => e.style.cssText = ''); row.querySelectorAll('li').forEach((e, i) => e.style.setProperty('--d', Math.min(i * .07, 2.6).toFixed(2) + 's')); });
-  rows.forEach((row, r) => {
-    const names = plan[r], live = []; let c = 0;
-    names.forEach(t => { const n = tops[t]; size(n); place(n, c, 0); c += n.cols; (function add(m) { live.push(m); m.kids.forEach(add); })(n); });
-    if (live.includes(gram)) { snake(); line(loose.kids[0]).forEach((n, i) => { n.sub = 0; n.c = i + .5; live.push(n); }); }
-    live.forEach(n => { n.el.style.width = w + 'px'; n.el.style.height = ''; });
-    live.forEach(n => n.h = n.el.offsetHeight);
-    /* one height for every office on the same line, so the lines between them start level */
-    let y = TOP; const tall = {}, top = {}, bands = [];
-    levels.forEach((name, l) => {
-      const here = live.filter(n => n.l === l); if (!here.length) return; const from = y; y += GAP / 2;
-      for (let s = 0; s <= Math.max(...here.map(n => n.sub)); s++) { const k = l + '.' + s; tall[k] = Math.max(...here.filter(n => n.sub === s).map(n => n.h)); top[k] = y; y += tall[k] + GAP; }
-      y -= GAP / 2; bands.push(`<b class="h${l}" style="top:${from}px;height:${y - from}px"><span>${name}</span></b>`);
-    });
-    live.forEach(n => { const k = n.l + '.' + n.sub; n.h = tall[k]; n.y = top[k]; n.mid = SIDE + n.c * cw; n.x = n.mid - w / 2; Object.assign(n.el.style, { left: n.x + 'px', top: n.y + 'px', height: n.h + 'px' }); });
-    const order = Object.keys(top), step = n => order.indexOf(n.l + '.' + n.sub) * .22 + (n.turn || 0) * .1;
-    live.forEach(n => n.el.parentNode.style.setProperty('--d', (step(n) + .25).toFixed(2) + 's'));
-    row.querySelector('.bands').innerHTML = bands.join('');
-    const sheet = row.querySelector('.gsheet'), svg = row.querySelector('svg'); sheet.style.cssText = `width:${W}px;height:${y}px`; svg.setAttribute('viewBox', `0 0 ${W} ${y}`);
-    const links = [], link = (a, b, d) => links.push({ a, b, d });
-    const heads = names.map(t => tops[t]); link(null, heads.at(-1), `M0,${HEAD}H${heads.at(-1).mid}V${heads.at(-1).y}`); heads.slice(0, -1).forEach(n => link(null, n, `M${n.mid},${HEAD}V${n.y}`));
-    live.forEach(n => {
-      const a = n.up; if (!a || n.el.matches('.loose')) return;
-      const my = n.y + n.h / 2;
-      if (beside(n)) return link(a, n, `M${a.x + w},${my}H${n.x}`);
-      if (n.turn && a.turn !== undefined && n.sub === a.sub) return link(a, n, n.c < a.c ? `M${a.x},${my}H${n.x + w}` : `M${a.x + w},${my}H${n.x}`);
-      link(a, n, Math.abs(a.mid - n.mid) < 1 ? `M${a.mid},${a.y + a.h}V${n.y}` : `M${a.mid},${a.y + a.h}V${a.y + a.h + 12}H${n.mid}V${n.y}`);
-    });
-    also.forEach(([p, q]) => { const a = key[p], b = key[q]; if (!live.includes(a)) return;
-      if (a.l === b.l) return link(a, b, `M${a.x + w},${a.y + a.h / 2}H${b.x}`);
-      const at = b.mid + (a.mid < b.mid ? -18 : 18); link(a, b, `M${a.mid},${a.y + a.h}V${b.y - 13}H${at}V${b.y}`); });
-    const free = loose.kids[0]; if (live.includes(free)) line(free).slice(1).forEach(n => links.push({ a: n.up, b: n, d: `M${n.up.x + w},${n.y + n.h / 2}H${n.x}`, plain: true }));
-    svg.innerHTML = `<defs><marker id="tip${r}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="tip" d="M0,0L8,4L0,8z"/></marker></defs>` + links.map(l => `<path pathLength="1" d="${l.d}"${l.plain ? ' class="plain"' : ` marker-end="url(#tip${r})"`} style="--d:${(l.a ? step(l.a) + .3 : 0).toFixed(2)}s"/>`).join('');
-    links.forEach((l, i) => l.el = svg.children[i + 1]); row.links = links;
+  const step = only < 0 ? .22 : .12; // one sector on its own is drawn faster
+  const big = wide.matches; chart.classList.toggle('flow', big); links = []; svg.textContent = '';
+  bands.forEach((b, i) => b.hidden = only >= 0 && i !== only);
+  if (!big) { all.forEach(n => n.el.removeAttribute('style')); chart.style.height = ''; return watch(); }
+  const W = chart.clientWidth, lane = 30, left = 20, cw = (W - left + lane) / 7, w = cw - lane, X = c => left + c * cw;
+  const live = all.filter(n => !bands[n.band].hidden);
+  live.forEach(n => { const lone = !n.up || n.up.l !== n.l || n.up.kids.filter(k => k.l === n.l).length < 2; n.in = !n.up ? 0 : n.up.l !== n.l ? 0 : n.up.in + (lone ? 0 : IN); n.x = X(n.l) + n.in; n.w = w - n.in; n.el.style.width = n.w + 'px'; });
+  live.forEach(n => n.h = n.el.offsetHeight);
+  const free = Array(7).fill(0);
+  const put = (n, min) => {
+    n.y = Math.max(min, free[n.l]); free[n.l] = n.y + n.h + GAP; let last = n.y;
+    n.kids.filter(k => k.l > n.l).forEach(k => { put(k, Math.max(n.y, ...free.slice(n.l + 1, k.l))); for (let c = n.l + 1; c < k.l; c++) free[c] = Math.max(free[c], k.y + MID * 2); last = k.y; });
+    if (last > n.y) free[n.l] = Math.max(free[n.l], last + MID * 2);
+    n.kids.filter(k => k.l === n.l).forEach(k => put(k, free[n.l]));
+  };
+  let y = root.offsetHeight + 28; const rules = [];
+  const link = (a, b, d) => links.push({ a, b, d, band: b.band });
+  tops.forEach((s, i) => { if (bands[i].hidden) return; free.fill(y); put(s, y); y = Math.max(...free) + 6; rules.push(y); y += 16; }); rules.pop();
+  chart.style.height = y + 'px';
+  let from = root.offsetTop + root.offsetHeight;
+  live.forEach(n => {
+    n.el.style.left = n.x + 'px'; n.el.style.top = n.y + 'px'; const a = n.up, my = n.y + MID;
+    if (!a) { if (own(n)) { link(null, n, `M8,${from}V${my}H${n.x}`); from = my; } return; }
+    if (a === loose) return;
+    if (a.l === n.l) link(a, n, n.in > a.in ? `M${a.x + 8},${a.y + a.h}V${my}H${n.x}` : `M${a.x + 22},${a.y + a.h}V${n.y}`);
+    else { const g = X(a.l) + w + lane / 2; link(a, n, `M${a.x + a.w},${a.y + MID}H${g}V${my}H${n.x}`); }
   });
+  /* second parents run in a lane of their own */
+  also.forEach(([p, q]) => { const a = key[p], b = key[q]; if (bands[a.band].hidden || bands[b.band].hidden) return;
+    if (a.l === b.l) return link(a, b, `M${a.x + 22},${a.y + a.h}V${b.y}`);
+    const g = X(b.l) - lane / 2 + 9; link(a, b, `M${a.x + a.w},${a.y + MID + 8}H${g}V${b.y + MID + 8}H${b.x}`); });
+  svg.setAttribute('viewBox', `0 0 ${W} ${y}`); svg.style.height = y + 'px';
+  bands.forEach((b, i) => { const g = document.createElementNS(svg.namespaceURI, 'g'); g.dataset.b = i; g.innerHTML = links.filter(l => l.band === i).map(l => `<path pathLength="1" d="${l.d}" style="--d:${(l.a ? (l.a.deep + 1) * step : 0).toFixed(2)}s"/>`).join(''); svg.append(g); links.filter(l => l.band === i).forEach((l, k) => l.el = g.children[k]); });
+  const path = c => { const p = document.createElementNS(svg.namespaceURI, 'path'); p.setAttribute('class', c); return svg.appendChild(p); };
+  path('rule').setAttribute('d', rules.map(v => `M20,${v}H${W}`).join('')); path('run');
+  live.forEach(n => n.el.style.setProperty('--d', (n.deep * step + step).toFixed(2) + 's'));
+  watch(); shown = undefined; trace(held);
 }
 
-/* ---------- each row is drawn once, from the state down, when it comes into view ---------- */
-const finish = () => rows.forEach(r => r.classList.remove('bare', 'build'));
-if (!calm) {
-  const eye = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const r = e.target; eye.unobserve(r); r.classList.replace('bare', 'build'); setTimeout(() => r.classList.remove('build'), 4200); }), { rootMargin: '0px 0px -18% 0px' });
-  rows.forEach(r => { r.classList.add('bare'); eye.observe(r); }); addEventListener('beforeprint', finish);
+/* ---------- each sector is drawn once, from the state down, when it comes into view ---------- */
+let eye;
+const state = (i, s) => [bands[i], svg.querySelector(`g[data-b="${i}"]`)].forEach(e => { if (!e) return; e.classList.toggle('bare', s === 'bare'); e.classList.toggle('build', s === 'build'); });
+function watch() {
+  eye?.disconnect(); if (calm) return;
+  eye = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const i = all[+e.target.dataset.n].band; eye.unobserve(e.target); drawn.add(i); state(i, 'build'); setTimeout(() => drawn.has(i) && state(i, ''), 3200); }), { rootMargin: '0px 0px -8% 0px' });
+  bands.forEach((b, i) => { if (b.hidden) return; if (drawn.has(i)) return state(i, ''); state(i, 'bare'); eye.observe(tops[i].el); });
 }
+const finish = () => { eye?.disconnect(); bands.forEach((b, i) => { drawn.add(i); state(i, ''); }); };
+addEventListener('beforeprint', finish);
 
-/* ---------- a mouse resting on an office marks its line, above and below. Nothing is hidden without it ---------- */
-chart.addEventListener('pointerover', e => {
-  if (e.pointerType !== 'mouse') return; const el = e.target.closest?.('.of'), n = el && all[+el.dataset.n], on = new Set();
-  const up = m => { on.add(m); [m.up, ...m.extra].filter(Boolean).forEach(up); }, down = m => { on.add(m); all.forEach(k => (k.up === m || k.extra.includes(m)) && down(k)); };
-  if (n) { up(n); down(n); }
-  all.forEach(m => m.el?.classList.toggle('lit', on.has(m))); rows.forEach(r => r.links.forEach(l => { const lit = on.has(l.b) && (!l.a || on.has(l.a)); l.el.classList.toggle('lit', lit); if (lit) l.el.parentNode.append(l.el); }));
+/* ---------- trace one office: everything above it and everything below ---------- */
+let shown;
+function trace(n) {
+  if (n === shown && n !== held) return; shown = n;
+  const on = new Set(), line = new Set(), ups = [];
+  if (n) {
+    const up = m => { on.add(m); [m.up, ...m.extra].filter(Boolean).forEach(p => { line.add(p.id + '>' + m.id); up(p); }); if (!m.up) tops.slice(0, m.band + 1).forEach(t => line.add('>' + t.id)); };
+    const down = m => all.forEach(k => { if (k.up === m || k.extra.includes(m)) { line.add(m.id + '>' + k.id); on.add(k); down(k); } });
+    up(n); down(n); for (let m = n; m; m = m.up) if (own(m)) ups.unshift(m);
+  }
+  chart.classList.toggle('tracing', !!n);
+  all.forEach(m => m.el.classList.toggle('lit', on.has(m))); root.classList.toggle('lit', !!n && ups[0]?.l === 0);
+  links.forEach(l => l.el.classList.toggle('lit', line.has((l.a?.id ?? '') + '>' + l.b.id)));
+  const run = svg.querySelector('.run'); // one unbroken path, because dashes restart after a gap; offices cover the joins
+  if (run) { run.remove(); if (n && !calm) { const d = ups.map(m => links.find(l => l.b === m && l.a === m.up)?.d || '').join('').replace(/(?!^)M/g, 'L'); if (d) { run.setAttribute('d', d); const len = run.getTotalLength(); run.style.setProperty('--len', len.toFixed(1) + 'px'); run.style.animationDuration = Math.max(.9, len / 900).toFixed(2) + 's'; } } else run.removeAttribute('d'); svg.append(run); }
+  crumb.textContent = n ? '' : hint;
+  if (n) [...(ups[0]?.l === 0 ? ['Government of Uttarakhand'] : []), ...ups.map(m => m.t)].forEach((t, i, a) => { const s = document.createElement(i === a.length - 1 ? 'b' : 'span'); s.textContent = t; crumb.append(i ? ' › ' : '', s); });
+}
+const at = e => { const b = e.target.closest?.('button.of'); return b && all[+b.dataset.n]; };
+chart.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || held) return; trace(at(e) || null); });
+chart.addEventListener('pointerleave', () => { if (!held) trace(null); });
+chart.addEventListener('click', e => { const n = at(e); held = n && n !== held ? n : null; trace(held); if (n) rove(n); });
+
+/* keyboard: one tab stop, arrows move along the chart */
+let spot = all[0]; const rove = n => { spot.el.tabIndex = -1; spot = n; n.el.tabIndex = 0; }; rove(spot);
+chart.addEventListener('focusin', e => { const n = at(e); if (!n) return; if (e.target.matches(':focus-visible')) { finish(); rove(n); held = null; trace(n); } });
+chart.addEventListener('focusout', e => { if (!chart.contains(e.relatedTarget) && !held) trace(null); });
+chart.addEventListener('keydown', e => {
+  const n = at(e); if (!n) return; const seq = all.filter(m => own(m) && !bands[m.band].hidden), i = seq.indexOf(n);
+  const to = { ArrowDown: seq[i + 1], ArrowUp: seq[i - 1], ArrowLeft: n.up, ArrowRight: n.kids[0], Home: seq[0], End: seq.at(-1) }[e.key];
+  if (e.key === 'Escape') { held = null; trace(null); }
+  if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') e.preventDefault();
+  if (to && own(to)) { rove(to); to.el.focus(); to.el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }
 });
-chart.addEventListener('pointerleave', () => chart.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')));
 
+/* ---------- choose a sector ---------- */
+function choose(i) {
+  only = i; held = null; radios[i + 1].checked = true; sel.value = i; drawn = new Set(); trace(null); rove(tops[Math.max(0, i)]); lay();
+}
+/* a mouse only has to rest on a sector. The short wait lets it cross other buttons on the way to the chart,
+   and a page scrolling under a still mouse does not count */
+let wait = 0, over = null; const picks = home.querySelector('.picks');
+picks.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !(e.movementX || e.movementY)) return;
+  const r = e.target.closest('label')?.firstElementChild || null; if (r === over) return;
+  over = r; clearTimeout(wait); if (r && +r.value !== only) wait = setTimeout(() => choose(+r.value), 130);
+});
+picks.addEventListener('pointerleave', () => { over = null; clearTimeout(wait); });
+radios.forEach(r => r.addEventListener('change', () => { clearTimeout(wait); choose(+r.value); })); sel.addEventListener('change', () => choose(+sel.value));
+wide.addEventListener('change', () => choose(wide.matches ? -1 : 0));
 let was = 0; new ResizeObserver(() => { if (chart.clientWidth !== was) { was = chart.clientWidth; lay(); } }).observe(chart);
-document.fonts?.ready.then(lay); lay();
+document.fonts?.ready.then(lay);
+choose(wide.matches ? -1 : 0);
 }
