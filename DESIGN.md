@@ -29,7 +29,7 @@ Scale: 14, 17, 20, 26, 36, 52, clamp to 104 for the name.
 ## Components
 **Top bar:** translucent `glass`, so the page passes under it, with the name and no icon. Hover shows a faint pill, the section on screen a solid one. The theme switch sits at the right end.
 **Side panel:** height at the pointer, a west to east slice of the ground, position, layers, rain. A column on the right above 900px, a sheet at the bottom below that. In the slice, the dashed line is the height at the pointer. All figures come from `data/dem.png`.
-Buttons are 48px high: solid ink or outlined. Focus is a 3px `hot` outline. Layer switches are real checkboxes. Images with fine detail open full size.
+Buttons are 48px high: solid ink or outlined. Focus is a 3px `hot` outline. The opening screen has three pill buttons on one line at every width; phones drop their icons. Layer switches are real checkboxes. Images with fine detail open full size.
 
 **Flowchart (Who governs what):** levels run left to right, sectors top to bottom, the level names stay in view. One tint of the governance colour per level, darkest at the state. Resting the mouse on a sector button shows that sector, a click or the arrow keys do the same. Tracing an office dims the rest and writes its line above the chart. Below 1100px it is an indented list, one sector at a time.
 
